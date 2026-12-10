@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBIR Batik Nitik — CNN &amp; CBAM Attention</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Top Floating Navigation Bar (Obvious-inspired) -->
+  <header class="topbar" id="mainTopbar">
+    <div class="topbar-pill">
+      <a href="#top" class="brand" id="brandHomeLink">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-title">CBIR Batik Nitik</span>
+          <span class="brand-tag">CNN &amp; CBAM Retrieval</span>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Navigasi Antarmuka Utama">
+        <button class="nav-tab active" data-tab="search" role="tab" aria-selected="true">
+          Pencarian Citra
+        </button>
+        <button class="nav-tab" data-tab="gallery" role="tab" aria-selected="false">
+          Galeri Motif
+        </button>
+        <button class="nav-tab" data-tab="experiments" role="tab" aria-selected="false">
+          Hasil Eksperimen
+        </button>
+        <button class="nav-tab" data-tab="architecture" role="tab" aria-selected="false">
+          Arsitektur &amp; Setup
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="engineStatusPill" title="Status mesin inferensi saat ini">
+          <span class="dot"></span>
+          <span id="engineStatusText">Memuat...</span>
+        </div>
+        <button type="button" class="btn-demo-trigger" id="topAutoDemoBtn" title="Jalankan tur interaktif otomatis (1 menit 36 detik)">
+          <span class="play-glyph">&#9654;</span>
+          <span>Auto Demo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Zoomable Camera Stage for Auto Demo Focus Zoom-In -->
+  <div id="zoomViewport" class="zoom-viewport">
+    <div id="zoomStage" class="zoom-stage">
+      <!-- Soft Watercolor / Organic Mesh Hero Section (Reference Aesthetic) -->
+      <section class="hero-section" id="heroSection">
+        <div class="hero-ambient" aria-hidden="true">
+          <div class="ambient-blob blob-sage"></div>
+          <div class="ambient-blob blob-sand"></div>
+          <div class="ambient-blob blob-mist"></div>
+        </div>
+
+        <div class="container hero-container">
+          <div class="hero-header" id="heroIntroFocus">
+            <div class="hero-eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span>60 Kelas Motif Batik Nitik Yogyakarta &middot; Multi-Scale CBAM Attention</span>
+            </div>
+            <h1 class="hero-headline">Lebih Presisi. Lebih Tangguh.</h1>
+            <p class="hero-subtitle">
+              Temu kembali citra motif Batik Nitik berbasis konten dengan ekstraksi fitur
+              <strong>ResNet50-CBAM Fusion</strong> ternormalisasi L2 dan kemiripan kosinus yang tahan rotasi maupun perubahan skala.
+            </p>
+            <div class="hero-cta-group">
+              <button type="button" class="btn-primary btn-hero" id="heroStartSearchBtn">
+                Mulai Pencarian Motif
+              </button>
+              <button type="button" class="btn-secondary btn-hero" id="heroAutoDemoBtn">
+                <span class="play-circle">&#9654;</span>
+                <span>Putar Auto Demo (1:36)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Showcase Stage with Floating Tilted Cards & Main Workspace Frame -->
+          <div class="showcase-wrapper">
+            <!-- Floating Decorative Interactive Cards (Left & Right, inspired by reference) -->
+            <button type="button" class="hero-float-card float-left-top" data-jump-tab="experiments" title="Klik untuk melihat Hasil Eksperimen">
+              <div class="float-card-head">
+                <span class="float-icon sage">&#9638;</span>
+                <span>Evaluasi Retrieval</span>
+              </div>
+              <div class="float-metric-big">100,00% <small>mAP</small></div>
+              <div class="float-mini-bars">
+                <div><span>M3 &middot; S2</span><i style="width:100%"></i></div>
+                <div><span>M2 &middot; S2</span><i style="width:99.5%"></i></div>
+                <div><span>M1 &middot; S3</span><i style="width:97%"></i></div>
+              </div>
+            </button>
+
+            <button type="button" class="hero-float-card float-left-bottom" id="floatScaleTestCard" title="Klik untuk menguji ketahanan skala 1,25x">
+              <div class="float-card-head">
+                <span class="float-icon terracotta">&#8690;</span>
+                <span>Ketahanan Skala 1,25&times;</span>
+              </div>
+              <div class="float-stat-compare">
+                <div>
+                  <small>ResNet50-CBAM</small>
+                  <strong>98,39%</strong>
+                </div>
+                <div>
+                  <small>Custom CNN</small>
+                  <strong class="muted-val">58,46%</strong>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" class="hero-float-card float-right-top" data-jump-tab="gallery" title="Klik untuk membuka Galeri 60 Kelas Motif">
+              <div class="float-card-head">
+                <span class="float-icon gold">&#10022;</span>
+                <span>Koleksi Galeri Nitik</span>
+              </div>
+              <div class="float-thumbs" id="heroFloatThumbs">
+                <span class="thumb-placeholder"></span>
+                <span class="thumb-placeholder"></span>
+                <span class="thumb-placeholder"></span>
+              </div>
+              <p class="float-caption">Jelajahi motif cecek &amp; kembang</p>
+            </button>
+
+            <!-- Floating "Watch the Trailer" style Auto Demo Card on right edge -->
+            <div class="hero-trailer-card" id="floatingTrailerCard">
+              <div class="trailer-backdrop" id="trailerBackdropThumbs"></div>
+              <button type="button" class="trailer-pill-btn" id="trailerDemoBtn">
+                <span class="trailer-play-icon">&#9654;</span>
+                <span>Tur Auto Demo &middot; 1:36</span>
+              </button>
+            </div>
+
+            <!-- Elevated App Workspace Window -->
+            <div class="workspace-window" id="workspaceWindow">
+              <!-- Workspace Chrome Header -->
+              <div class="workspace-chrome">
+                <div class="chrome-left">
+                  <div class="window-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="workspace-breadcrumb">
+                    <span class="crumb-root">Workspace CBIR</span>
+                    <span class="crumb-sep">/</span>
+                    <strong id="activeTabBreadcrumb">Pencarian Citra</strong>
+                  </div>
+                </div>
+
+                <div class="chrome-tabs" role="tablist" aria-label="Tab Workspace">
+                  <button type="button" class="chrome-tab active" data-tab="search">
+                    <span class="tab-dot sage"></span>Pencarian Citra
+                  </button>
+                  <button type="button" class="chrome-tab" data-tab="gallery">
+                    <span class="tab-dot sand"></span>Galeri Motif
+                  </button>
+                  <button type="button" class="chrome-tab" data-tab="experiments">
+                    <span class="tab-dot slate"></span>Hasil Eksperimen
+                  </button>
+                  <button type="button" class="chrome-tab" data-tab="architecture">
+                    <span class="tab-dot gold"></span>Arsitektur &amp; Setup
+                  </button>
+                </div>
+
+                <div class="chrome-right">
+                  <span class="flip-hint-badge" title="Transisi antar menu menggunakan efek 3D Flip interaktif">
+                    &#8635; 3D Flip UI
+                  </span>
+                </div>
+              </div>
+
+              <!-- 3D Perspective Flip Container for Interface Transitions -->
+              <div class="interface-flip-perspective" id="interfacePerspective">
+                <main class="interface-flip-stage" id="interfaceFlipStage">
+                  <!-- ============================================================
+                       TAB 1: PENCARIAN CITRA (CBIR)
+                       ============================================================ -->
+                  <section id="tab-search" class="tab-panel active" role="tabpanel">
+                    <div class="search-layout">
+                      <!-- Left Control Panel -->
+                      <aside class="card card-gradient-sage control-panel" id="controlPanelCard">
+                        <div class="card-header">
+                          <div>
+                            <span class="section-kicker">Input Retrieval</span>
+                            <h2>Citra Kueri Batik</h2>
+                          </div>
+                          <span class="badge badge-subtle">224 &times; 224 RGB</span>
+                        </div>
+
+                        <!-- Upload Dropzone -->
+                        <div class="dropzone-wrap" id="queryInputFocus">
+                          <div class="dropzone" id="dropzone">
+                            <input type="file" id="fileInput" accept="image/*" hidden />
+                            <div class="dropzone-empty" id="dropzoneEmpty">
+                              <div class="upload-icon-circle">&#8679;</div>
+                              <p class="dropzone-title">Tarik &amp; lepas citra batik di sini</p>
+                              <p class="dropzone-hint">atau <span class="link-like">pilih file dari perangkat</span> (JPG, PNG)</p>
+                            </div>
+                            <div class="dropzone-preview hidden" id="dropzonePreview">
+                              <div class="preview-img-frame">
+                                <img id="queryThumb" alt="Preview citra kueri" />
+                                <span class="preview-chip">Kueri Aktif</span>
+                              </div>
+                              <div class="preview-meta">
+                                <span id="queryName" class="filename-truncate">kueri.jpg</span>
+                                <button type="button" class="btn-text" id="clearQueryBtn">Ganti Citra</button>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- Quick Sample Picker -->
+                          <div class="form-group sample-picker-box">
+                            <div class="label-row">
+                              <label>Pilih contoh kueri cepat</label>
+                              <button type="button" class="btn-text" id="shuffleSamplesBtn">&#8635; Acak Sampel</button>
+                            </div>
+                            <div class="sample-strip" id="sampleStrip"></div>
+                          </div>
+                        </div>
+
+                        <!-- Model & Scenario Configuration Group -->
+                        <div class="config-focus-box" id="modelConfigFocus">
+                          <!-- Model Selector -->
+                          <div class="form-group">
+                            <label for="modelSelect">Arsitektur Ekstraksi Fitur</label>
+                            <select id="modelSelect" class="select-input">
+                              <option value="M3" selected>Model 3 — ResNet50-CBAM Fusion (1024-D) ★</option>
+                              <option value="M2">Model 2 — MobileNetV2 + CBAM (512-D)</option>
+                              <option value="M1">Model 1 — Custom CNN + GAP (256-D)</option>
+                            </select>
+                            <p class="field-help" id="modelDesc"></p>
+                          </div>
+
+                          <!-- Scenario Selector -->
+                          <div class="form-group">
+                            <label for="scenarioSelect">Skenario Pelatihan &amp; Praproses</label>
+                            <select id="scenarioSelect" class="select-input">
+                              <option value="S2" selected>Skenario 2 — Augmentasi Dataset (Terbaik)</option>
+                              <option value="S3">Skenario 3 — Praproses CLAHE + Augmentasi</option>
+                              <option value="S1">Skenario 1 — Original Dataset</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <!-- Robustness Transform Selector -->
+                        <div class="form-group" id="transformFocusBox">
+                          <label>Uji Ketahanan Transformasi Kueri (Tabel 5)</label>
+                          <div class="pill-group" id="transformPills">
+                            <button type="button" class="pill active" data-transform="asli">Asli</button>
+                            <button type="button" class="pill" data-transform="rot90">Rot 90&deg;</button>
+                            <button type="button" class="pill" data-transform="rot180">Rot 180&deg;</button>
+                            <button type="button" class="pill" data-transform="skala0.85">0,85&times;</button>
+                            <button type="button" class="pill" data-transform="skala1.25">1,25&times;</button>
+                          </div>
+                        </div>
+
+                        <!-- Top-K Slider -->
+                        <div class="form-group">
+                          <div class="label-row">
+                            <label for="topKRange">Jumlah Hasil Top-K</label>
+                            <strong class="topk-pill" id="topKValue">10</strong>
+                          </div>
+                          <input type="range" id="topKRange" min="1" max="20" value="10" class="range-input" />
+                        </div>
+
+                        <button type="button" class="btn-primary btn-full" id="searchBtn">
+                          <span>Cari Motif Mirip (Cosine Similarity)</span>
+                        </button>
+                      </aside>
+
+                      <!-- Right Results Area -->
+                      <div class="results-area">
+                        <!-- Initial Empty State -->
+                        <div class="card card-gradient-ivory empty-results" id="emptyResultsState">
+                          <div class="empty-illustration">
+                            <div class="nitik-grid">
+                              <span></span><span></span><span></span>
+                              <span></span><span></span><span></span>
+                              <span></span><span></span><span></span>
+                            </div>
+                          </div>
+                          <h3>Siap Melakukan Pencarian Citra Batik Nitik</h3>
+                          <p>
+                            Unggah citra motif batik atau klik salah satu <strong>contoh kueri</strong> di panel kiri
+                            untuk menemukan koleksi galeri paling mirip menggunakan ekstraksi fitur ternormalisasi L2
+                            dan <em>Cosine Similarity</em>.
+                          </p>
+                          <div class="empty-actions">
+                            <button type="button" class="btn-primary" id="quickDemoBtn">
+                              Coba Kueri Contoh Sekarang
+                            </button>
+                            <button type="button" class="btn-secondary" id="emptyAutoDemoBtn">
+                              &#9654; Jalankan Tur Auto Demo
+                            </button>
+                          </div>
+                        </div>
+
+                        <!-- Active Results Container -->
+                        <div id="activeResults" class="hidden">
+                          <!-- Summary Metrics Bar -->
+                          <div class="summary-bar" id="summaryMetricsFocus">
+                            <div class="card card-gradient-sage summary-item">
+                              <span class="summary-label">Prediksi Motif Top-1</span>
+                              <strong class="summary-value accent" id="resPredictedClass">-</strong>
+                            </div>
+                            <div class="card card-gradient-sand summary-item">
+                              <span class="summary-label">Waktu Komputasi</span>
+                              <strong class="summary-value" id="resTimeMs">-</strong>
+                            </div>
+                            <div class="card card-gradient-mist summary-item">
+                              <span class="summary-label">Vektor Embedding</span>
+                              <strong class="summary-value" id="resDim">-</strong>
+                            </div>
+                            <div class="card card-gradient-emerald summary-item" id="resPrecisionBox">
+                              <span class="summary-label">Precision@K (Live)</span>
+                              <strong class="summary-value success" id="resPrecision">-</strong>
+                            </div>
+                          </div>
+
+                          <!-- Preprocessing Visual Comparison -->
+                          <div class="card card-gradient-warm preprocess-card" id="preprocessFocusCard">
+                            <div class="card-header">
+                              <div>
+                                <span class="section-kicker">Pipeline Praproses Citra</span>
+                                <h3>Inspeksi Praproses &amp; Transformasi Input</h3>
+                              </div>
+                              <span class="badge badge-forest" id="resConfigBadge">M3 &middot; S2</span>
+                            </div>
+                            <div class="preprocess-grid">
+                              <figure class="preprocess-item card-gradient-ivory" data-inspect="prevOriginal" data-caption="Citra Kueri Asli (224×224 RGB)">
+                                <img id="prevOriginal" alt="Citra asli 224x224" />
+                                <figcaption>Asli (224&times;224)</figcaption>
+                              </figure>
+                              <figure class="preprocess-item card-gradient-sand" data-inspect="prevClahe" data-caption="Peningkatan Kontras CLAHE pada Kanal L (LAB)">
+                                <img id="prevClahe" alt="Hasil CLAHE LAB" />
+                                <figcaption>CLAHE (LAB L-Channel)</figcaption>
+                              </figure>
+                              <figure class="preprocess-item highlight card-gradient-sage" data-inspect="prevProcessed" data-caption="Input Aktual Tensor ke Jaringan CNN/CBAM">
+                                <img id="prevProcessed" alt="Input aktual ke model" />
+                                <figcaption id="prevProcessedLabel">Input Aktual ke Model</figcaption>
+                              </figure>
+                            </div>
+                          </div>
+
+                          <!-- Ranked Top-K Grid -->
+                          <div class="card card-gradient-ivory" id="resultsGridFocusCard">
+                            <div class="card-header">
+                              <div>
+                                <span class="section-kicker">Hasil Temu Kembali</span>
+                                <h3 id="resultsHeading">Hasil Peringkat Top-10 Motif Paling Mirip</h3>
+                              </div>
+                              <span class="badge badge-subtle">Metrik: L2-Cosine Similarity &middot; Klik gambar untuk detail</span>
+                            </div>
+                            <div class="results-grid" id="resultsGrid"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- ============================================================
+                       TAB 2: GALERI MOTIF
+                       ============================================================ -->
+                  <section id="tab-gallery" class="tab-panel" role="tabpanel">
+                    <div class="card card-gradient-ivory">
+                      <div class="gallery-toolbar" id="galleryToolbarFocus">
+                        <div>
+                          <span class="section-kicker">Basis Data Visual</span>
+                          <h2>Koleksi Galeri Motif Batik Nitik</h2>
+                          <p class="muted" id="gallerySubtitle">Memuat koleksi citra galeri...</p>
+                        </div>
+                        <div class="gallery-filters">
+                          <input type="search" id="gallerySearch" class="text-input" placeholder="Cari nama motif (mis. Sekar, Kawung)..." />
+                          <select id="galleryClassFilter" class="select-input">
+                            <option value="ALL">Semua Kelas Motif</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="gallery-grid" id="galleryGrid"></div>
+                      <div class="gallery-footer">
+                        <button type="button" class="btn-secondary hidden" id="loadMoreGalleryBtn">Muat Lebih Banyak Motif</button>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- ============================================================
+                       TAB 3: HASIL EKSPERIMEN (LAPORAN BAB 4)
+                       ============================================================ -->
+                  <section id="tab-experiments" class="tab-panel" role="tabpanel">
+                    <!-- KPI Row -->
+                    <div class="kpi-grid" id="kpiExperimentsFocus">
+                      <div class="card card-gradient-emerald kpi-card">
+                        <span class="kpi-label">mAP Terbaik (M1-S1 &amp; M3-S2)</span>
+                        <strong class="kpi-value">100,00%</strong>
+                        <span class="kpi-note">P@1, P@5, P@10 = 100%</span>
+                      </div>
+                      <div class="card card-gradient-sage kpi-card">
+                        <span class="kpi-label">Ketahanan Skala 1,25&times; (M3-S2)</span>
+                        <strong class="kpi-value">98,39%</strong>
+                        <span class="kpi-note">&Delta; mAP hanya &minus;1,61 poin (vs &minus;41,54 M1)</span>
+                      </div>
+                      <div class="card card-gradient-sand kpi-card">
+                        <span class="kpi-label">Waktu Kueri Tercepat (M1)</span>
+                        <strong class="kpi-value">16,47 ms</strong>
+                        <span class="kpi-note">~19&times; lebih cepat dari ResNet50-CBAM</span>
+                      </div>
+                      <div class="card card-gradient-mist kpi-card">
+                        <span class="kpi-label">Protokol 0% Kebocoran Rotasi</span>
+                        <strong class="kpi-value">99,97%</strong>
+                        <span class="kpi-note">M3-S2 pada split per grup rotasi (720/240)</span>
+                      </div>
+                    </div>
+
+                    <!-- Visual Chart Comparison -->
+                    <div class="charts-grid" id="chartsExperimentsFocus">
+                      <div class="card card-gradient-ivory">
+                        <div class="card-header">
+                          <div>
+                            <span class="section-kicker">Evaluasi Multi-Skenario</span>
+                            <h3>Perbandingan mAP (%) — 3 Model &times; 3 Skenario</h3>
+                          </div>
+                          <span class="badge badge-subtle">Tabel 4</span>
+                        </div>
+                        <div id="mapBarChart" class="bar-chart"></div>
+                      </div>
+
+                      <div class="card card-gradient-sage" id="robustnessChartCard">
+                        <div class="card-header">
+                          <div>
+                            <span class="section-kicker">Ketahanan Geometris</span>
+                            <h3>Uji Transformasi: M1-S1 vs M3-S2 (mAP %)</h3>
+                          </div>
+                          <span class="badge badge-forest">Tabel 5</span>
+                        </div>
+                        <div id="robustnessChart" class="bar-chart"></div>
+                      </div>
+                    </div>
+
+                    <!-- Tabel 4 with Interactive Filter Pills -->
+                    <div class="card card-gradient-ivory table-card">
+                      <div class="card-header">
+                        <div>
+                          <span class="section-kicker">Laporan Bab 4</span>
+                          <h3>Tabel 4. Hasil Pengujian Temu Kembali Citra pada Setiap Model dan Skenario</h3>
+                        </div>
+                        <div class="table-filter-pills" id="table4FilterPills">
+                          <button type="button" class="pill active" data-mfilter="ALL">Semua</button>
+                          <button type="button" class="pill" data-mfilter="M3">Model 3 (CBAM)</button>
+                          <button type="button" class="pill" data-mfilter="M2">Model 2</button>
+                          <button type="button" class="pill" data-mfilter="M1">Model 1</button>
+                        </div>
+                      </div>
+                      <div class="table-wrap">
+                        <table class="data-table" id="table4">
+                          <thead>
+                            <tr>
+                              <th>Skenario</th>
+                              <th>Model Ekstraksi Fitur</th>
+                              <th>Dimensi</th>
+                              <th>P@1 (%)</th>
+                              <th>P@5 (%)</th>
+                              <th>P@10 (%)</th>
+                              <th>R@10 (%)</th>
+                              <th>F1@10 (%)</th>
+                              <th>mAP (%)</th>
+                              <th>Waktu (ms)</th>
+                            </tr>
+                          </thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <!-- Tabel 5 -->
+                    <div class="card card-gradient-warm table-card">
+                      <div class="card-header">
+                        <div>
+                          <span class="section-kicker">Invariansi Skala &amp; Rotasi</span>
+                          <h3>Tabel 5. Uji Ketahanan Transformasi Citra Kueri (M1-S1 vs M3-S2)</h3>
+                        </div>
+                        <span class="badge badge-subtle">Rotasi &amp; Skala Tanpa Mengubah Galeri</span>
+                      </div>
+                      <div class="table-wrap">
+                        <table class="data-table" id="table5">
+                          <thead>
+                            <tr>
+                              <th>Kondisi Kueri</th>
+                              <th>M1-S1 P@1</th>
+                              <th>M1-S1 P@10</th>
+                              <th>M1-S1 mAP</th>
+                              <th>M1-S1 &Delta; mAP</th>
+                              <th>M3-S2 P@1</th>
+                              <th>M3-S2 P@10</th>
+                              <th>M3-S2 mAP</th>
+                              <th>M3-S2 &Delta; mAP</th>
+                            </tr>
+                          </thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <!-- Tabel 6 & Tabel 7 -->
+                    <div class="two-col-tables">
+                      <div class="card card-gradient-mist table-card">
+                        <div class="card-header">
+                          <h3>Tabel 6. Perbandingan Indikatif dengan SOTA</h3>
+                        </div>
+                        <div class="table-wrap">
+                          <table class="data-table" id="table6">
+                            <thead>
+                              <tr>
+                                <th>Metode Referensi</th>
+                                <th>Metrik</th>
+                                <th>Capaian Dilaporkan</th>
+                              </tr>
+                            </thead>
+                            <tbody></tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      <div class="card card-gradient-sage table-card">
+                        <div class="card-header">
+                          <h3>Tabel 7. Evaluasi Protokol Pembagian Data</h3>
+                        </div>
+                        <div class="table-wrap">
+                          <table class="data-table" id="table7">
+                            <thead>
+                              <tr>
+                                <th>Konfigurasi</th>
+                                <th>Protokol</th>
+                                <th>Galeri/Kueri</th>
+                                <th>R@10 (%)</th>
+                                <th>mAP (%)</th>
+                              </tr>
+                            </thead>
+                            <tbody></tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- ============================================================
+                       TAB 4: ARSITEKTUR & SETUP
+                       ============================================================ -->
+                  <section id="tab-architecture" class="tab-panel" role="tabpanel">
+                    <div class="arch-grid" id="archCardsFocus">
+                      <!-- Model 1 Interactive Flip Card -->
+                      <div class="mini-flip-card" data-arch-card="M1">
+                        <div class="mini-flip-inner">
+                          <div class="card card-gradient-sand arch-card mini-flip-front">
+                            <div class="arch-card-top">
+                              <span class="badge">256-D Embedding</span>
+                              <button type="button" class="btn-flip-mini" data-flip-btn title="Balik kartu untuk melihat alur layer">&#8635; Detail Layer</button>
+                            </div>
+                            <h3>Model 1: Custom Multi-Layer CNN + GAP</h3>
+                            <p>
+                              Empat blok konvolusi 3&times;3 berurutan (32 &rarr; 64 &rarr; 128 &rarr; 256 filter), diikuti
+                              Batch Normalization (<code>momentum=0.5</code>), ReLU, MaxPooling 2&times;2, Global Average Pooling,
+                              Dense 256, Dropout 0.3, serta normalisasi L2.
+                            </p>
+                            <ul class="spec-list">
+                              <li><strong>Parameter:</strong> 471.068</li>
+                              <li><strong>Keunggulan:</strong> Sangat cepat (16,47 ms/kueri), mAP 100% pada skala seragam.</li>
+                            </ul>
+                            <button type="button" class="btn-secondary btn-use-model" data-select-model="M1" data-select-scenario="S1">
+                              Gunakan Model 1 &rarr;
+                            </button>
+                          </div>
+                          <div class="card card-gradient-ivory arch-card mini-flip-back">
+                            <div class="arch-card-top">
+                              <span class="badge badge-subtle">Alur Tensor M1</span>
+                              <button type="button" class="btn-flip-mini" data-flip-btn>&#8635; Kembali</button>
+                            </div>
+                            <h3>Pipeline Layer Custom CNN</h3>
+                            <div class="pipeline-steps">
+                              <span>Input 224&times;224&times;3</span>
+                              <span>Conv3&times;3 (32 &rarr; 64 &rarr; 128 &rarr; 256) + BN + ReLU</span>
+                              <span>Global Average Pooling (256-D)</span>
+                              <span>Dense 256 + Dropout 0.3 + L2-Norm</span>
+                            </div>
+                            <button type="button" class="btn-secondary btn-use-model" data-select-model="M1" data-select-scenario="S1">
+                              Uji di Pencarian &rarr;
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Model 2 Interactive Flip Card -->
+                      <div class="mini-flip-card" data-arch-card="M2">
+                        <div class="mini-flip-inner">
+                          <div class="card card-gradient-mist arch-card mini-flip-front">
+                            <div class="arch-card-top">
+                              <span class="badge">512-D Embedding</span>
+                              <button type="button" class="btn-flip-mini" data-flip-btn title="Balik kartu untuk melihat alur layer">&#8635; Detail Layer</button>
+                            </div>
+                            <h3>Model 2: MobileNetV2 + CBAM Attention</h3>
+                            <p>
+                              Backbone pralatih ImageNet <strong>MobileNetV2</strong> (7&times;7&times;1280) yang disisipi modul
+                              <strong>CBAM</strong> (Channel Attention r=16 + Spatial Attention 7&times;7) untuk menonjolkan
+                              pola titik <em>cecek</em> nitik, diikuti GAP, Dense 512, dan L2-Norm.
+                            </p>
+                            <ul class="spec-list">
+                              <li><strong>Parameter:</strong> 3.152.943</li>
+                              <li><strong>Keunggulan:</strong> Seimbang antara kecepatan (167 ms) dan stabilitas (mAP 99,95%).</li>
+                            </ul>
+                            <button type="button" class="btn-secondary btn-use-model" data-select-model="M2" data-select-scenario="S2">
+                              Gunakan Model 2 &rarr;
+                            </button>
+                          </div>
+                          <div class="card card-gradient-ivory arch-card mini-flip-back">
+                            <div class="arch-card-top">
+                              <span class="badge badge-subtle">Alur Tensor M2</span>
+                              <button type="button" class="btn-flip-mini" data-flip-btn>&#8635; Kembali</button>
+                            </div>
+                            <h3>Pipeline MobileNetV2-CBAM</h3>
+                            <div class="pipeline-steps">
+                              <span>MobileNetV2 Backbone (7&times;7&times;1280)</span>
+                              <span>Channel Attention (MLP Ratio r=16)</span>
+                              <span>Spatial Attention (Conv 7&times;7 Sigmoid)</span>
+                              <span>GAP &rarr; Dense 512 + BN + L2-Norm</span>
+                            </div>
+                            <button type="button" class="btn-secondary btn-use-model" data-select-model="M2" data-select-scenario="S2">
+                              Uji di Pencarian &rarr;
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Model 3 Featured Interactive Flip Card -->
+                      <div class="mini-flip-card" id="featuredModel3Card" data-arch-card="M3">
+                        <div class="mini-flip-inner">
+                          <div class="card card-gradient-emerald arch-card featured mini-flip-front">
+                            <div class="arch-card-top">
+                              <span class="badge badge-forest">1024-D &middot; Paling Tangguh ★</span>
+                              <button type="button" class="btn-flip-mini" data-flip-btn title="Balik kartu untuk melihat alur layer">&#8635; Detail Layer</button>
+                            </div>
+                            <h3>Model 3: Hybrid Multi-Scale ResNet50-CBAM</h3>
+                            <p>
+                              Fusi fitur multi-skala dari <strong>Stage 3</strong> (<code>conv4_block6_out</code>, 14&times;14&times;1024 — tekstur mikro cecek)
+                              dan <strong>Stage 4</strong> (<code>conv5_block3_out</code>, 7&times;7&times;2048 — topologi makro), masing-masing melalui CBAM + GAP,
+                              digabung (3072-D), lalu Dense Bottleneck 1024-D + L2-Norm.
+                            </p>
+                            <ul class="spec-list">
+                              <li><strong>Parameter:</strong> 27.458.882</li>
+                              <li><strong>Keunggulan:</strong> mAP 100%, tahan perubahan skala 0,85&times;–1,25&times; (&gt;98,3%).</li>
+                            </ul>
+                            <button type="button" class="btn-primary btn-use-model" data-select-model="M3" data-select-scenario="S2">
+                              Gunakan Model 3 (Rekomendasi) &rarr;
+                            </button>
+                          </div>
+                          <div class="card card-gradient-sage arch-card featured mini-flip-back">
+                            <div class="arch-card-top">
+                              <span class="badge badge-forest">Alur Multi-Scale Fusion M3</span>
+                              <button type="button" class="btn-flip-mini" data-flip-btn>&#8635; Kembali</button>
+                            </div>
+                            <h3>Fusi Cabang Mikro &amp; Makro</h3>
+                            <div class="pipeline-steps">
+                              <span>Cabang 1: Stage 3 (14&times;14&times;1024) &rarr; CBAM &rarr; GAP (1024-D)</span>
+                              <span>Cabang 2: Stage 4 (7&times;7&times;2048) &rarr; CBAM &rarr; GAP (2048-D)</span>
+                              <span>Concatenation Fitur Multi-Skala (3072-D)</span>
+                              <span>Dense Bottleneck 1024-D + BN + L2-Norm</span>
+                            </div>
+                            <button type="button" class="btn-primary btn-use-model" data-select-model="M3" data-select-scenario="S2">
+                              Uji Model 3 Sekarang &rarr;
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Live System Status & Colab Integration Guide -->
+                    <div class="card card-gradient-ivory setup-card" id="systemSetupFocus">
+                      <div class="card-header">
+                        <div>
+                          <span class="section-kicker">Konfigurasi Runtime</span>
+                          <h3>Status Sistem &amp; Integrasi Bobot Model Google Colab</h3>
+                        </div>
+                        <button type="button" class="btn-secondary" id="reloadSystemBtn">&#8635; Muat Ulang Folder Data &amp; Model</button>
+                      </div>
+
+                      <div class="status-grid" id="systemStatusDetails"></div>
+
+                      <div class="setup-steps card-gradient-warm">
+                        <h4>Cara Menghubungkan Dataset Batik Nitik 960 &amp; Bobot Hasil Training Colab:</h4>
+                        <ol>
+                          <li>Ekstrak dataset <code>BatikNitik960.zip</code> (960 citra, 60 kelas) ke dalam folder:
+                            <code class="path-code">web_cbir_batik_nitik/data/batik_nitik_960/</code>
+                          </li>
+                          <li>Unduh file bobot dari Google Drive (<code>bobot_random_s42_S2_M3.weights.h5</code>, dll.) lalu letakkan di:
+                            <code class="path-code">web_cbir_batik_nitik/models_store/</code>
+                          </li>
+                          <li>Pasang TensorFlow (<code>pip install tensorflow</code>), lalu jalankan skrip pengindeksan galeri (opsional, atau otomatis saat kueri pertama):
+                            <code class="path-code">python -m backend.scripts.build_index --model M3 --scenario S2</code>
+                          </li>
+                          <li>Klik tombol <strong>Muat Ulang Folder Data &amp; Model</strong> di atas — status otomatis beralih ke <strong>Mode Production (TensorFlow + CBAM)</strong>.</li>
+                        </ol>
+                      </div>
+
+                      <div class="credits">
+                        <strong>Final Project Temu Kembali Citra (2026)</strong> &middot; Program Studi Informatika, Fakultas Teknik, Universitas Muhammadiyah Malang
+                        <br />
+                        Paulus Leo Martin (202310370311189) &amp; Faris Zaki Ahnaf (202310370311174) &middot; Dosen Pengampu: Dr. Ir. Agus Eko Minarno, S.Kom., M.Kom., IPM., SMIEEE
+                      </div>
+                    </div>
+                  </section>
+                </main>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reference-Style Academic & Methodological Trust Strip -->
+          <footer class="trust-strip" aria-label="Teknologi dan Metodologi Penelitian">
+            <p class="trust-caption">Didukung arsitektur ekstraksi fitur mendalam &amp; evaluasi temu kembali citra terstandar</p>
+            <div class="trust-logos">
+              <span>Batik Nitik 960</span>
+              <span>ResNet50-CBAM</span>
+              <span>MobileNetV2</span>
+              <span>CLAHE LAB</span>
+              <span>L2-Cosine Similarity</span>
+              <span>Informatika UMM</span>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Interactive Image Lightbox Modal -->
+  <div id="imageModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card card-gradient-ivory">
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Tutup pratinjau">&times;</button>
+      <div class="modal-body">
+        <div class="modal-img-box">
+          <img id="modalImg" alt="Pratinjau motif batik" />
+        </div>
+        <div class="modal-info">
+          <span class="badge badge-forest" id="modalBadge">Inspeksi Motif</span>
+          <h3 id="modalTitle">Nama Motif</h3>
+          <p class="muted" id="modalMeta">-</p>
+          <div id="modalSimWrap" class="modal-sim-box hidden">
+            <div class="sim-row">
+              <span>Skor Kemiripan Kosinus</span>
+              <strong id="modalSimScore">0.0000</strong>
+            </div>
+            <div class="sim-bar">
+              <div class="sim-bar-fill" id="modalSimBar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-primary hidden" id="modalUseAsQueryBtn">Jadikan Citra Kueri</button>
+            <button type="button" class="btn-secondary" id="modalDoneBtn">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guided Auto Demo Presenter HUD (Fixed outside zoomStage so always sharp!) -->
+  <aside id="autoDemoHud" class="autodemo-hud hidden" aria-live="polite">
+    <div class="autodemo-progress-track">
+      <div class="autodemo-progress-fill" id="demoOverallProgress" style="width: 0%"></div>
+    </div>
+    <div class="autodemo-top">
+      <div class="autodemo-badges">
+        <span class="demo-live-pill"><i class="live-dot"></i> AUTO DEMO</span>
+        <span class="demo-step-pill" id="demoStepCounter">Langkah 1 / 9</span>
+        <span class="demo-focus-pill" id="demoFocusLabel">&#128269; Fokus: Ikhtisar Sistem</span>
+      </div>
+      <div class="autodemo-timer-wrap">
+        <span id="demoTimerText" class="demo-timer">00:00 / 01:36</span>
+        <button type="button" class="demo-icon-btn" id="demoVoiceBtn" title="Aktifkan/Matikan Narasi Suara Bahasa Indonesia" aria-pressed="false">
+          &#128264;
+        </button>
+        <button type="button" class="demo-close-btn" id="demoStopBtn" title="Hentikan Auto Demo">&times;</button>
+      </div>
+    </div>
+
+    <div class="autodemo-content">
+      <h4 id="demoStepTitle">Memulai Tur Interaktif CBIR Batik Nitik</h4>
+      <p id="demoStepDesc">Menyiapkan demonstrasi alur temu kembali citra...</p>
+    </div>
+
+    <div class="autodemo-footer">
+      <div class="autodemo-dots" id="demoStepDots"></div>
+      <div class="autodemo-controls">
+        <button type="button" class="demo-ctrl-btn" id="demoPrevBtn" title="Langkah Sebelumnya">&#9664; Sebelumnya</button>
+        <button type="button" class="demo-ctrl-btn primary" id="demoPauseResumeBtn">&#10074;&#10074; Jeda</button>
+        <button type="button" class="demo-ctrl-btn" id="demoNextBtn" title="Langkah Berikutnya">Berikutnya &#9654;</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Loading Toast / Overlay -->
+  <div id="loadingToast" class="loading-toast hidden">
+    <span class="spinner"></span>
+    <span>Mengekstraksi vektor fitur &amp; menghitung Cosine Similarity...</span>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

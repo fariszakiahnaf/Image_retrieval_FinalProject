@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Bobot model & cache indeks (file besar, unduh dari Google Drive)
+models_store/*
+!models_store/.gitkeep
+index_store/*
+!index_store/.gitkeep
+*.h5
+*.keras
+*.npz
+
+# Dataset asli Batik Nitik 960 (tidak di-upload)
+data/batik_nitik_960/*
+!data/batik_nitik_960/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
