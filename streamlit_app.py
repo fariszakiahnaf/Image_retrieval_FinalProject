@@ -622,7 +622,10 @@ if mode == "Tampilan Web Asli (Studio + Auto Demo)":
     )
 
     studio_html = build_standalone_studio_html(_frontend_signature())
-    components.html(studio_html, height=900, scrolling=True)
+    if hasattr(st, "iframe"):
+        st.iframe(studio_html, width="stretch", height=900)
+    else:
+        components.html(studio_html, height=900, scrolling=True)
 
 # ---------------------------------------------------------------------------
 # MODE 2: NATIVE PYTHON BACKEND (FALLBACK / DIRECT PYTHON UPLOAD)

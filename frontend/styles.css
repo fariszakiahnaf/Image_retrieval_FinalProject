@@ -411,27 +411,6 @@ body::after {
   display: none;
 }
 
-/* Perspective Architectural Batik Nitik Jogja Floor Plane */
-.hero-3d-floor {
-  position: absolute;
-  left: -18%;
-  right: -18%;
-  bottom: -115px;
-  height: 360px;
-  transform-origin: center top;
-  transform: rotateX(68deg) translateZ(-20px) translateX(calc(var(--hero-px, 0) * -18px));
-  background-image:
-    linear-gradient(180deg, rgba(22, 17, 12, 0.94) 0%, rgba(22, 17, 12, 0.28) 45%, rgba(247, 250, 248, 0.96) 100%),
-    repeating-linear-gradient(90deg, rgba(215, 180, 111, 0.14) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(0deg, rgba(215, 180, 111, 0.14) 0 1px, transparent 1px 64px),
-    url("/gallery-images/demo/7%20Sekar%20Srigadhing%201.jpg");
-  background-size: 100% 100%, 64px 64px, 64px 64px, 160px 160px;
-  opacity: 0.56;
-  mask-image: radial-gradient(ellipse 80% 85% at 50% 45%, #000 35%, transparent 92%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 85% at 50% 45%, #000 35%, transparent 92%);
-  transition: transform 0.25s ease-out;
-}
-
 .ambient-blob {
   position: absolute;
   border-radius: 50%;
@@ -530,206 +509,6 @@ body::after {
 
 .hero-metric-divider {
   display: none;
-}
-
-/* 3D Flank Objects: Left Isometric CBAM Stack & Right Batik Nitik Cube */
-.hero-3d-flank {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-52%);
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  pointer-events: none;
-}
-
-.flank-left {
-  left: 18px;
-}
-
-.flank-right {
-  right: 22px;
-}
-
-.flank-caption {
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(235, 220, 188, 0.72);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-}
-
-/* Left: 3D Isometric Multi-Scale CBAM Layer Stack */
-.iso-stack {
-  position: relative;
-  width: 148px;
-  height: 158px;
-  transform-style: preserve-3d;
-  transform:
-    rotateX(calc(54deg + var(--hero-ry, 0) * -5deg)) rotateZ(calc(-38deg + var(--hero-rx, 0) * 6deg));
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: isoFloat 6.5s ease-in-out infinite;
-}
-
-@keyframes isoFloat {
-
-  0%,
-  100% {
-    margin-top: 0px;
-  }
-
-  50% {
-    margin-top: -10px;
-  }
-}
-
-.iso-layer {
-  position: absolute;
-  inset: 14px;
-  border-radius: 14px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: 10px 11px;
-  border: 1px solid rgba(215, 180, 111, 0.36);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: -10px 14px 26px rgba(0, 0, 0, 0.34);
-}
-
-.iso-layer span {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #f4ebd8;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-}
-
-.iso-layer.layer-1 {
-  transform: translateZ(0px);
-  background:
-    linear-gradient(135deg, rgba(22, 16, 12, 0.34), rgba(16, 12, 9, 0.45)),
-    url("/gallery-images/demo/7%20Sekar%20Srigadhing%201.jpg") center / cover no-repeat;
-}
-
-.iso-layer.layer-2 {
-  transform: translateZ(26px);
-  background: linear-gradient(135deg, rgba(124, 74, 36, 0.56), rgba(74, 43, 20, 0.68));
-  border-color: rgba(218, 184, 118, 0.44);
-}
-
-.iso-layer.layer-3 {
-  transform: translateZ(52px);
-  background: linear-gradient(135deg, rgba(196, 152, 82, 0.46), rgba(118, 84, 41, 0.58));
-  border-color: rgba(236, 204, 142, 0.62);
-}
-
-.iso-layer.layer-4 {
-  transform: translateZ(78px);
-  background: linear-gradient(135deg, rgba(148, 88, 41, 0.72), rgba(92, 52, 22, 0.78));
-  border-color: rgba(242, 223, 182, 0.76);
-  box-shadow: -8px 12px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
-}
-
-/* Right: True 3D 6-Faced Batik Nitik Smoked-Glass Cube */
-.nitik-cube-scene {
-  position: relative;
-  width: 156px;
-  height: 156px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  perspective: 700px;
-}
-
-.nitik-cube {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  transform-style: preserve-3d;
-  animation: cubeSpin 20s linear infinite;
-}
-
-@keyframes cubeSpin {
-  0% {
-    transform: rotateX(-22deg) rotateY(0deg);
-  }
-
-  50% {
-    transform: rotateX(-14deg) rotateY(180deg);
-  }
-
-  100% {
-    transform: rotateX(-22deg) rotateY(360deg);
-  }
-}
-
-.cube-face {
-  position: absolute;
-  inset: 0;
-  border-radius: 11px;
-  border: 1px solid rgba(224, 190, 130, 0.62);
-  background-color: #211812;
-  background-size: cover;
-  background-position: center;
-  box-shadow: inset 0 0 18px rgba(18, 12, 8, 0.38), 0 8px 24px rgba(0, 0, 0, 0.32);
-  backface-visibility: visible;
-}
-
-.face-front {
-  transform: rotateY(0deg) translateZ(48px);
-  background-image:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(18, 12, 8, 0.18) 100%),
-    url("/gallery-images/demo/1%20Sekar%20Kemuning%201.jpg");
-}
-
-.face-back {
-  transform: rotateY(180deg) translateZ(48px);
-  background-image:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(18, 12, 8, 0.18) 100%),
-    url("/gallery-images/demo/7%20Sekar%20Srigadhing%201.jpg");
-}
-
-.face-right {
-  transform: rotateY(90deg) translateZ(48px);
-  background-image:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(18, 12, 8, 0.18) 100%),
-    url("/gallery-images/demo/12%20Cakar%20Ayam%201.jpg");
-}
-
-.face-left {
-  transform: rotateY(-90deg) translateZ(48px);
-  background-image:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(18, 12, 8, 0.18) 100%),
-    url("/gallery-images/demo/10%20Sekar%20Ketongkeng%201.jpg");
-}
-
-.face-top {
-  transform: rotateX(90deg) translateZ(48px);
-  background-image:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 12, 8, 0.14) 100%),
-    url("/gallery-images/demo/11%20Brendhi%201.jpg");
-}
-
-.face-bottom {
-  transform: rotateX(-90deg) translateZ(48px);
-  background-image:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(18, 12, 8, 0.22) 100%),
-    url("/gallery-images/demo/13%20Sekar%20Menur%201.jpg");
-}
-
-.cube-orbit-ring {
-  position: absolute;
-  width: 152px;
-  height: 152px;
-  border-radius: 50%;
-  border: 1px dashed rgba(215, 180, 111, 0.34);
-  transform: rotateX(72deg) rotateZ(calc(var(--hero-rx, 0) * 16deg));
-  transition: transform 0.3s ease-out;
-  pointer-events: none;
 }
 
 @media (max-width: 1120px) {
@@ -3035,14 +2814,46 @@ body.autodemo-running {
 }
 
 /* ==========================================================================
-   Responsive Design (Tablet & Mobile)
+   Responsive Design (Projector 1920px, Laptop 1366px, Tablet 768px, Mobile 360px)
    ========================================================================== */
+@media (min-width: 1600px) {
+  .container,
+  .topbar-pill,
+  .workspace-window,
+  .trust-logos {
+    max-width: 1280px;
+  }
+}
+
 @media (max-width: 1060px) {
+  .topbar {
+    top: 10px;
+    padding: 0 14px;
+  }
+
   .topbar-pill {
     border-radius: 18px;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: space-between;
     padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-3d-stage {
+    margin-bottom: 64px;
   }
 
   .search-layout {
@@ -3056,7 +2867,7 @@ body.autodemo-running {
   .kpi-grid,
   .status-grid,
   .summary-bar {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .charts-grid,
@@ -3071,18 +2882,88 @@ body.autodemo-running {
 }
 
 @media (max-width: 720px) {
-  .pill-group {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .topbar {
+    top: 8px;
+    padding: 0 10px;
+    margin-bottom: 8px;
   }
 
-  .container {
-    padding: 0 14px;
+  .topbar-pill {
+    border-radius: 16px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-size: 0.88rem;
+  }
+
+  .brand-tag {
+    font-size: 0.66rem;
   }
 
   .nav-tabs {
-    width: 100%;
-    overflow-x: auto;
     justify-content: flex-start;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .nav-tab {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+
+  .container {
+    padding: 0 12px;
+  }
+
+  .hero-section {
+    padding: 24px 0 40px;
+  }
+
+  .hero-3d-stage {
+    margin-bottom: 36px;
+  }
+
+  .hero-header {
+    padding: 4px 6px;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    padding: 5px 12px;
+    line-height: 1.35;
+  }
+
+  .hero-headline {
+    font-size: clamp(1.75rem, 7vw, 2.2rem);
+  }
+
+  .hero-subtitle {
+    font-size: 0.88rem;
+    margin-bottom: 20px;
+  }
+
+  .hero-metrics-bar {
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .hero-metric-item {
+    padding: 10px 8px;
+  }
+
+  .hero-metric-item strong {
+    font-size: 0.96rem;
+  }
+
+  .hero-metric-item span {
+    font-size: 0.66rem;
+  }
+
+  .workspace-window {
+    border-radius: 14px;
   }
 
   .workspace-chrome {
@@ -3094,15 +2975,71 @@ body.autodemo-running {
   }
 
   .interface-flip-perspective {
-    padding: 15px;
+    padding: 12px;
   }
 
-  .preprocess-grid,
-  .kpi-grid,
-  .status-grid,
-  .summary-bar,
+  .card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .card-header {
+    margin-bottom: 14px;
+  }
+
+  .pill-group {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Natural page scroll on mobile (avoid nested scroll trap) */
+  .results-grid {
+    max-height: none;
+    overflow-y: visible;
+    padding: 2px;
+  }
+
+  .results-grid,
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .result-body {
+    padding: 9px 10px 11px;
+  }
+
+  .result-class {
+    font-size: 0.8rem;
+  }
+
+  .preprocess-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .preprocess-item {
+    padding: 8px;
+  }
+
+  .preprocess-item figcaption {
+    font-size: 0.68rem;
+  }
+
+  .modal-card {
+    padding: 18px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
   .modal-body {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .modal-img-box {
+    max-width: 240px;
+    margin: 0 auto;
+    width: 100%;
   }
 
   .gallery-filters,
@@ -3111,13 +3048,42 @@ body.autodemo-running {
     width: 100%;
   }
 
+  .table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .data-table {
+    font-size: 0.76rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 8px 9px;
+  }
+
   .bar-row {
-    grid-template-columns: 112px 1fr 56px;
+    grid-template-columns: 106px minmax(0, 1fr) 54px;
+    gap: 8px;
+    font-size: 0.74rem;
+  }
+
+  .trust-strip {
+    margin-top: 28px;
+    padding: 18px 14px;
+  }
+
+  .trust-logos {
+    gap: 10px 18px;
+  }
+
+  .trust-logos span {
+    font-size: 0.82rem;
   }
 
   .autodemo-hud {
-    padding: 13px 14px;
-    bottom: 10px;
+    padding: 12px 14px;
+    bottom: 8px;
+    border-radius: 14px;
   }
 
   .autodemo-footer {
@@ -3130,9 +3096,43 @@ body.autodemo-running {
   }
 }
 
-@media (max-width: 560px) {
-  .hero-metrics-bar {
+@media (max-width: 520px) {
+  .status-pill {
+    display: none;
+  }
+
+  .hero-cta-group {
+    width: 100%;
+  }
+
+  .hero-cta-group .btn-hero {
+    width: 100%;
+  }
+
+  .setup-steps {
+    padding: 14px 14px;
+  }
+
+  .path-code {
+    word-break: break-all;
+  }
+
+  .demo-focus-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-metrics-bar,
+  .kpi-grid,
+  .status-grid,
+  .summary-bar,
+  .preprocess-grid {
     grid-template-columns: 1fr;
+  }
+
+  .sample-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
