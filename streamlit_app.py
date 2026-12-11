@@ -114,8 +114,19 @@ def _data_url_to_pil(data_url: str) -> Image.Image:
     return Image.open(io.BytesIO(base64.b64decode(b64)))
 
 
+def _frontend_signature() -> tuple[int, ...]:
+    files = (
+        FRONTEND_DIR / "index.html",
+        FRONTEND_DIR / "styles.css",
+        FRONTEND_DIR / "app.js",
+        FRONTEND_DIR / "batik-nitik-hd.svg",
+        FRONTEND_DIR / "batik-nitik-subtle.svg",
+    )
+    return tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in files)
+
+
 @st.cache_data(show_spinner="Memuat antarmuka studio CBIR Batik Nitik...")
-def build_standalone_studio_html(_cache_ver: int = 2) -> str:
+def build_standalone_studio_html(_assets_sig: tuple[int, ...]) -> str:
     """
     Bundles frontend/index.html + frontend/styles.css + frontend/app.js + gallery thumbnails +
     precomputed Python OpenCV/TF embeddings + Experiments Bab 4 into a single self-contained
@@ -610,7 +621,7 @@ if mode == "Tampilan Web Asli (Studio + Auto Demo)":
         unsafe_allow_html=True,
     )
 
-    studio_html = build_standalone_studio_html(3)
+    studio_html = build_standalone_studio_html(_frontend_signature())
     components.html(studio_html, height=900, scrolling=True)
 
 # ---------------------------------------------------------------------------

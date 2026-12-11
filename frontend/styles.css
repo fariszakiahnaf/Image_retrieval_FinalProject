@@ -103,6 +103,8 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 116px;
+  overflow-x: clip;
 }
 
 body {
@@ -113,7 +115,7 @@ body {
   color: var(--color-text);
   line-height: 1.58;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -183,9 +185,10 @@ body::after {
    ========================================================================== */
 .topbar {
   position: sticky;
-  top: 12px;
+  top: 14px;
   z-index: 90;
-  padding: 0 18px;
+  padding: 0 20px;
+  margin-bottom: 12px;
   pointer-events: none;
 }
 
@@ -193,16 +196,16 @@ body::after {
   pointer-events: auto;
   max-width: 1240px;
   margin: 0 auto;
-  background: rgba(250, 245, 237, 0.92);
+  background: rgba(250, 245, 237, 0.94);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(229, 201, 139, 0.36);
+  border: 1px solid rgba(229, 201, 139, 0.38);
   border-radius: 999px;
-  padding: var(--space-2) var(--space-4);
+  padding: 10px 16px 10px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: 20px;
   box-shadow:
     0 0 0 4px rgba(20, 13, 9, 0.34),
     0 0 0 5px rgba(215, 180, 111, 0.16),
@@ -269,9 +272,9 @@ body::after {
 .nav-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   background: rgba(235, 226, 212, 0.68);
-  padding: 4px;
+  padding: 5px;
   border-radius: 999px;
   border: 1px solid rgba(216, 203, 184, 0.78);
 }
@@ -280,10 +283,10 @@ body::after {
   background: transparent;
   border: none;
   color: var(--color-text-secondary);
-  padding: 7px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
   font-family: inherit;
-  font-size: 0.83rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -304,7 +307,7 @@ body::after {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .status-pill {
@@ -326,6 +329,13 @@ body::after {
   height: 7px;
   border-radius: 50%;
   background: var(--gold-muted);
+  box-shadow: 0 0 0 0 rgba(181, 132, 56, 0.45);
+  animation: statusBreath 3s ease-in-out infinite;
+}
+
+@keyframes statusBreath {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(181, 132, 56, 0.45); }
+  50% { box-shadow: 0 0 0 5px rgba(181, 132, 56, 0); }
 }
 
 .status-pill.production .dot {
@@ -460,7 +470,7 @@ body::after {
 
 .hero-3d-stage {
   position: relative;
-  margin-bottom: 38px;
+  margin-bottom: 116px;
 }
 
 .hero-header {
@@ -1076,6 +1086,7 @@ body::after {
   z-index: 5;
   max-width: 1240px;
   margin: 0 auto;
+  scroll-margin-top: 116px;
   background: rgba(244, 238, 228, 0.92);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -1095,7 +1106,7 @@ body::after {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-6);
+  padding: 15px 26px;
   background: linear-gradient(90deg, rgba(235, 226, 212, 0.92) 0%, rgba(244, 237, 226, 0.9) 52%, rgba(232, 224, 212, 0.92) 100%);
   border-bottom: 1px solid rgba(207, 192, 170, 0.85);
   flex-wrap: wrap;
@@ -1217,7 +1228,7 @@ body::after {
    ========================================================================== */
 .interface-flip-perspective {
   perspective: 2200px;
-  padding: var(--space-6);
+  padding: 28px 26px;
   background-color: rgba(241, 235, 224, 0.88);
   background-image: url("/static/batik-nitik-subtle.svg");
   background-size: 96px 96px;
@@ -1279,7 +1290,7 @@ body::after {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-5);
+  padding: var(--space-6);
   box-shadow: var(--shadow-card);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
@@ -1323,8 +1334,8 @@ body::after {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 14px;
+  margin-bottom: var(--space-5);
   flex-wrap: wrap;
 }
 
@@ -1763,17 +1774,17 @@ body::after {
 .summary-bar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
   align-items: stretch;
 }
 
 .summary-item {
-  padding: var(--space-3) var(--space-4);
+  padding: 15px 18px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: var(--space-1);
+  gap: 6px;
 }
 
 .summary-item:hover {
@@ -2053,15 +2064,15 @@ body::after {
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
-  margin-bottom: 20px;
+  gap: 18px;
+  margin-bottom: var(--space-6);
 }
 
 .kpi-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-4) var(--space-5);
+  gap: var(--space-2);
+  padding: 20px 22px;
 }
 
 .kpi-card:hover {
@@ -2094,23 +2105,23 @@ body::after {
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
-  margin-bottom: 20px;
+  gap: 22px;
+  margin-bottom: var(--space-6);
 }
 
 .bar-chart {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .bar-row {
   display: grid;
   grid-template-columns: minmax(144px, 178px) minmax(0, 1fr) 64px;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   font-size: 0.8rem;
-  padding: 4px 6px;
+  padding: 6px 8px;
   border-radius: 7px;
   transition: background var(--transition-fast);
 }
@@ -2153,7 +2164,7 @@ body::after {
 }
 
 .table-card {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-6);
 }
 
 .table-wrap {
@@ -2245,14 +2256,59 @@ body::after {
   white-space: normal;
 }
 
+.btn-primary:active,
+.btn-secondary:active,
+.pill:active,
+.nav-tab:active {
+  transform: scale(0.98);
+}
+
 /* ==========================================================================
-   TAB 4: Architecture Mini 3D Flip Cards & Setup
+   TAB 4: Modern Architecture Cards (Batik Heritage + Subtle Micro-Motion)
    ========================================================================== */
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-panel.active .mini-flip-card,
+.tab-panel.active .kpi-card,
+.tab-panel.active .summary-item,
+.tab-panel.active .status-box {
+  animation: cardReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tab-panel.active .mini-flip-card:nth-child(2),
+.tab-panel.active .kpi-card:nth-child(2),
+.tab-panel.active .summary-item:nth-child(2),
+.tab-panel.active .status-box:nth-child(2) {
+  animation-delay: 55ms;
+}
+
+.tab-panel.active .mini-flip-card:nth-child(3),
+.tab-panel.active .kpi-card:nth-child(3),
+.tab-panel.active .summary-item:nth-child(3),
+.tab-panel.active .status-box:nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.tab-panel.active .kpi-card:nth-child(4),
+.tab-panel.active .summary-item:nth-child(4),
+.tab-panel.active .status-box:nth-child(4) {
+  animation-delay: 165ms;
+}
+
 .arch-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  margin-bottom: 24px;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
   align-items: stretch;
 }
 
@@ -2260,6 +2316,11 @@ body::after {
   perspective: 1400px;
   display: flex;
   flex-direction: column;
+  transition: transform var(--transition-base);
+}
+
+.mini-flip-card:hover {
+  transform: translateY(-4px);
 }
 
 .mini-flip-inner {
@@ -2268,7 +2329,7 @@ body::after {
   flex: 1;
   display: grid;
   transform-style: preserve-3d;
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mini-flip-card.is-flipped .mini-flip-inner {
@@ -2285,8 +2346,48 @@ body::after {
   -webkit-backface-visibility: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+  gap: 12px;
+  padding: 22px;
+  overflow: hidden;
+}
+
+/* Subtle Batik Accent Top Bar per Model Tier */
+[data-arch-card="M1"] .arch-card {
+  border-top: 3px solid var(--color-gold);
+}
+
+[data-arch-card="M2"] .arch-card {
+  border-top: 3px solid var(--color-indigo);
+}
+
+[data-arch-card="M3"] .arch-card {
+  border-top: 3px solid var(--color-primary);
+}
+
+/* Delicate Batik Corner Ornament inside Architecture Cards */
+.arch-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 96px;
+  height: 96px;
+  background-image: url("/static/batik-nitik-subtle.svg");
+  background-size: 96px 96px;
+  opacity: 0.45;
+  pointer-events: none;
+  mask-image: radial-gradient(circle at 100% 0%, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 0%, transparent 72%);
+  transition: opacity var(--transition-base);
+}
+
+.mini-flip-card:hover .arch-card::after {
+  opacity: 0.85;
+}
+
+.mini-flip-card:hover .arch-card {
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--color-border-strong);
 }
 
 .mini-flip-back {
@@ -2303,83 +2404,103 @@ body::after {
 
 .btn-flip-mini {
   border: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--ink-secondary);
   font-family: inherit;
-  font-size: 0.73rem;
-  font-weight: 700;
-  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 11px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all 0.16s ease;
+  transition: all var(--transition-fast);
 }
 
 .btn-flip-mini:hover {
-  border-color: var(--forest);
-  color: var(--forest-dark);
-  background: #ffffff;
+  border-color: var(--color-primary);
+  color: var(--color-primary-hover);
+  background: var(--color-primary-soft);
+  transform: translateY(-1px);
 }
 
 .arch-card.featured {
-  border: 1px solid rgba(124, 74, 36, 0.38);
-  border-top: 3px solid var(--forest);
+  border-color: rgba(107, 63, 29, 0.36);
 }
 
 .arch-card h3 {
-  font-size: 1.01rem;
-  font-weight: 800;
+  font-size: 1.03rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--color-text);
   line-height: 1.32;
 }
 
 .mini-flip-front h3 {
-  margin-top: auto;
+  margin-top: 2px;
 }
 
 .arch-card p {
   font-size: 0.835rem;
   color: var(--color-text-secondary);
-  line-height: 1.55;
+  line-height: 1.56;
 }
 
 .spec-list {
-  margin-top: 4px;
+  margin-top: auto;
   list-style: none;
-  font-size: var(--text-sm);
-  padding-top: 12px;
+  font-size: 0.8rem;
+  padding-top: 10px;
   border-top: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   color: var(--color-text-secondary);
-  line-height: 1.46;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
+}
+
+.spec-list li {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(207, 192, 170, 0.62);
+}
+
+.spec-list li strong {
+  color: var(--color-text);
+  font-weight: 700;
 }
 
 .pipeline-steps {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   margin-top: auto;
   margin-bottom: auto;
 }
 
 .pipeline-steps span {
   display: block;
-  padding: 5px 10px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(235, 244, 238, 0.82) 100%);
-  border: 1px solid var(--border);
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
   font-size: 0.755rem;
   font-weight: 600;
   line-height: 1.35;
-  color: var(--ink-secondary);
+  color: var(--color-text-secondary);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.pipeline-steps span:hover {
+  transform: translateX(3px);
+  border-left-color: var(--color-gold);
 }
 
 .btn-use-model {
-  margin-top: auto;
+  margin-top: 4px;
   width: 100%;
   white-space: normal;
   text-align: center;
@@ -2396,18 +2517,27 @@ body::after {
 
 .status-box {
   background: linear-gradient(145deg, #ffffff 0%, #faf5ec 55%, #f1e6d6 100%);
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-indigo);
   border-radius: var(--radius-md);
-  padding: 13px 14px;
+  padding: 12px 14px;
   box-shadow: var(--shadow-frame-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.status-box:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .status-box span {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  color: var(--ink-muted);
-  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  margin-bottom: 4px;
 }
 
 .status-box strong {
@@ -2418,7 +2548,7 @@ body::after {
 }
 
 .setup-steps {
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 18px 22px;
   margin-bottom: 16px;
@@ -2426,18 +2556,44 @@ body::after {
 }
 
 .setup-steps h4 {
-  margin-bottom: 10px;
-  color: var(--ink);
-  font-size: 0.95rem;
+  margin-bottom: 12px;
+  color: var(--color-text);
+  font-size: 0.94rem;
+  font-weight: 700;
 }
 
 .setup-steps ol {
-  padding-left: 20px;
-  font-size: 0.85rem;
-  color: var(--ink-secondary);
+  list-style: none;
+  counter-reset: setup-step;
+  padding-left: 0;
+  font-size: 0.84rem;
+  color: var(--color-text-secondary);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
+}
+
+.setup-steps ol li {
+  counter-increment: setup-step;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.setup-steps ol li::before {
+  content: counter(setup-step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .path-code {

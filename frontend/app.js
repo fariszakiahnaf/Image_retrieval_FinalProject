@@ -98,11 +98,25 @@ function syncTabButtons(tabName) {
   if (crumb) crumb.textContent = TAB_LABELS[tabName] || tabName;
 }
 
+function scrollToWorkspace() {
+  requestAnimationFrame(() => {
+    const ws = $("#workspaceWindow");
+    if (!ws) return;
+    const topbar = $("#mainTopbar");
+    const navBottom = topbar ? Math.max(topbar.getBoundingClientRect().bottom, 80) : 80;
+    const clearance = navBottom + 22;
+    const currentScroll =
+      window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    const targetY = Math.max(0, ws.getBoundingClientRect().top + currentScroll - clearance);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  });
+}
+
 async function switchTab(tabName, { skipFlip = false, scrollWorkspace = false } = {}) {
   if (!TAB_ORDER.includes(tabName)) return;
   if (tabName === state.activeTab) {
     if (scrollWorkspace) {
-      $("#workspaceWindow")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToWorkspace();
     }
     return;
   }
@@ -138,7 +152,7 @@ async function switchTab(tabName, { skipFlip = false, scrollWorkspace = false } 
   stage.classList.add(`flip-in-${dir}`);
 
   if (scrollWorkspace && !autoDemo.running) {
-    $("#workspaceWindow")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    scrollToWorkspace();
   }
 
   await wait(365);
@@ -155,22 +169,19 @@ $$(".nav-tab, .chrome-tab").forEach((btn) => {
 // Hero & Floating Card Interactive Shortcuts
 $("#heroStartSearchBtn")?.addEventListener("click", () => {
   if (autoDemo.running) stopAutoDemo();
-  switchTab("search");
-  $("#workspaceWindow")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  switchTab("search", { scrollWorkspace: true });
 });
 
 $$("[data-jump-tab]").forEach((cardBtn) => {
   cardBtn.addEventListener("click", async () => {
     if (autoDemo.running) stopAutoDemo();
-    $("#workspaceWindow")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    await switchTab(cardBtn.dataset.jumpTab);
+    await switchTab(cardBtn.dataset.jumpTab, { scrollWorkspace: true });
   });
 });
 
 $("#floatScaleTestCard")?.addEventListener("click", async () => {
   if (autoDemo.running) stopAutoDemo();
-  await switchTab("search");
-  $("#workspaceWindow")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  await switchTab("search", { scrollWorkspace: true });
   if (!state.selectedFile && state.selectedGalleryId === null) {
     const firstSample = $(".sample-thumb");
     if (firstSample) {
@@ -205,8 +216,7 @@ $$("[data-select-model]").forEach((btn) => {
     $("#modelSelect").value = m;
     $("#scenarioSelect").value = s;
     updateModelDescription();
-    await switchTab("search");
-    $("#workspaceWindow")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    await switchTab("search", { scrollWorkspace: true });
     if (!state.selectedFile && state.selectedGalleryId === null) {
       const firstSample = $(".sample-thumb");
       if (firstSample) {
@@ -576,7 +586,7 @@ function renderSearchResults(data) {
       if (autoDemo.running) stopAutoDemo();
       selectGalleryQuery(Number(btn.dataset.gid), btn.dataset.name, btn.dataset.url);
       runSearch();
-      $("#workspaceWindow")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToWorkspace();
     });
   });
 
