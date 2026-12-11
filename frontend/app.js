@@ -52,15 +52,35 @@ function wait(ms) {
 }
 
 /* --------------------------------------------------------------------------
-   Interactive Card Pointer Sheen (Subtle Gradient Highlight)
+   Subtle 3D Hero Spatial Parallax (Visual Depth Only)
    -------------------------------------------------------------------------- */
-document.addEventListener("pointermove", (e) => {
-  const card = e.target.closest(".card");
-  if (!card) return;
-  const rect = card.getBoundingClientRect();
-  card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-  card.style.setProperty("--my", `${e.clientY - rect.top}px`);
-});
+(function initHero3DParallax() {
+  const hero = $("#heroSection");
+  if (!hero) return;
+  let rafId = null;
+  let targetX = 0;
+  let targetY = 0;
+
+  hero.addEventListener("pointermove", (e) => {
+    const rect = hero.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      hero.style.setProperty("--hero-rx", targetX.toFixed(3));
+      hero.style.setProperty("--hero-ry", targetY.toFixed(3));
+      hero.style.setProperty("--hero-px", targetX.toFixed(3));
+      rafId = null;
+    });
+  });
+
+  hero.addEventListener("pointerleave", () => {
+    hero.style.setProperty("--hero-rx", "0");
+    hero.style.setProperty("--hero-ry", "0");
+    hero.style.setProperty("--hero-px", "0");
+  });
+})();
 
 /* --------------------------------------------------------------------------
    3D Flip Interface Transitions Between Tabs
@@ -540,9 +560,11 @@ function renderSearchResults(data) {
             <div class="sim-bar">
               <div class="sim-bar-fill" style="width: ${Math.max(4, item.similarity_pct)}%"></div>
             </div>
-            <button type="button" class="btn-secondary result-action" data-gid="${item.id}" data-name="${item.filename}" data-url="${item.image_url}">
-              Jadikan Kueri
-            </button>
+            <div class="result-actions-row">
+              <button type="button" class="btn-secondary result-action" data-gid="${item.id}" data-name="${item.filename}" data-url="${item.image_url}">
+                Jadikan Kueri
+              </button>
+            </div>
           </div>
         </article>
       `;
@@ -688,9 +710,11 @@ async function loadGallery(reset = true) {
         <div class="result-body">
           <div class="result-class">${item.class_name}</div>
           <div class="result-file" title="${item.filename}">${item.filename}</div>
-          <button type="button" class="btn-secondary result-action" data-gid="${item.id}" data-name="${item.filename}" data-url="${item.image_url}">
-            Cari Motif Mirip
-          </button>
+          <div class="result-actions-row">
+            <button type="button" class="btn-secondary result-action" data-gid="${item.id}" data-name="${item.filename}" data-url="${item.image_url}">
+              Cari Mirip
+            </button>
+          </div>
         </div>
       </article>
     `
@@ -1353,5 +1377,10 @@ document.addEventListener("keydown", (e) => {
    Boot Application
    -------------------------------------------------------------------------- */
 (async function init() {
-  await Promise.all([loadStatus(), loadSampleStrip(), loadGallery(true), loadExperiments()]);
+  await Promise.all([
+    loadStatus(),
+    loadSampleStrip(),
+    loadGallery(true),
+    loadExperiments(),
+  ]);
 })();
