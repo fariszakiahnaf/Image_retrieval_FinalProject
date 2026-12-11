@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <!-- Authentic High-Definition Yogyakarta Batik Nitik Sekar Rosette -->
+    <g id="sekar-nitik">
+      <!-- Outer cardinal cecek squares (crisp woven nitik tips) -->
+      <rect x="-3.5" y="-38" width="7" height="7" rx="1.6" fill="#f0e2c6" fill-opacity="0.72"/>
+      <rect x="-3.5" y="31" width="7" height="7" rx="1.6" fill="#f0e2c6" fill-opacity="0.72"/>
+      <rect x="-38" y="-3.5" width="7" height="7" rx="1.6" fill="#f0e2c6" fill-opacity="0.72"/>
+      <rect x="31" y="-3.5" width="7" height="7" rx="1.6" fill="#f0e2c6" fill-opacity="0.72"/>
+
+      <!-- Outer diagonal cecek tips -->
+      <rect x="-3" y="-3" width="6" height="6" rx="1.4" transform="translate(-25,-25) rotate(45)" fill="#d8b068" fill-opacity="0.62"/>
+      <rect x="-3" y="-3" width="6" height="6" rx="1.4" transform="translate(25,-25) rotate(45)" fill="#d8b068" fill-opacity="0.62"/>
+      <rect x="-3" y="-3" width="6" height="6" rx="1.4" transform="translate(-25,25) rotate(45)" fill="#d8b068" fill-opacity="0.62"/>
+      <rect x="-3" y="-3" width="6" height="6" rx="1.4" transform="translate(25,25) rotate(45)" fill="#d8b068" fill-opacity="0.62"/>
+
+      <!-- Mid cardinal sogan-gold bars (woven nitik strokes) -->
+      <rect x="-3.2" y="-26" width="6.4" height="11" rx="2.4" fill="#c7954b" fill-opacity="0.78"/>
+      <rect x="-3.2" y="15" width="6.4" height="11" rx="2.4" fill="#c7954b" fill-opacity="0.78"/>
+      <rect x="-26" y="-3.2" width="11" height="6.4" rx="2.4" fill="#c7954b" fill-opacity="0.78"/>
+      <rect x="15" y="-3.2" width="11" height="6.4" rx="2.4" fill="#c7954b" fill-opacity="0.78"/>
+
+      <!-- Mid diagonal sogan petals -->
+      <rect x="-2.8" y="-5" width="5.6" height="10" rx="2.2" transform="translate(-15.5,-15.5) rotate(-45)" fill="#b07339" fill-opacity="0.72"/>
+      <rect x="-2.8" y="-5" width="5.6" height="10" rx="2.2" transform="translate(15.5,-15.5) rotate(45)" fill="#b07339" fill-opacity="0.72"/>
+      <rect x="-2.8" y="-5" width="5.6" height="10" rx="2.2" transform="translate(-15.5,15.5) rotate(45)" fill="#b07339" fill-opacity="0.72"/>
+      <rect x="-2.8" y="-5" width="5.6" height="10" rx="2.2" transform="translate(15.5,15.5) rotate(-45)" fill="#b07339" fill-opacity="0.72"/>
+
+      <!-- Inner ivory cecek ring -->
+      <circle cx="0" cy="-10.5" r="2.1" fill="#f5ead4" fill-opacity="0.82"/>
+      <circle cx="0" cy="10.5" r="2.1" fill="#f5ead4" fill-opacity="0.82"/>
+      <circle cx="-10.5" cy="0" r="2.1" fill="#f5ead4" fill-opacity="0.82"/>
+      <circle cx="10.5" cy="0" r="2.1" fill="#f5ead4" fill-opacity="0.82"/>
+      <circle cx="-7.5" cy="-7.5" r="1.6" fill="#e6ca90" fill-opacity="0.7"/>
+      <circle cx="7.5" cy="-7.5" r="1.6" fill="#e6ca90" fill-opacity="0.7"/>
+      <circle cx="-7.5" cy="7.5" r="1.6" fill="#e6ca90" fill-opacity="0.7"/>
+      <circle cx="7.5" cy="7.5" r="1.6" fill="#e6ca90" fill-opacity="0.7"/>
+
+      <!-- Center woven diamond core -->
+      <rect x="-5" y="-5" width="10" height="10" rx="2" transform="rotate(45)" fill="#e2be76" fill-opacity="0.85"/>
+      <circle cx="0" cy="0" r="2.2" fill="#17100b"/>
+    </g>
+
+    <!-- Delicate interstitial diamond motif (isen-isen nitik) -->
+    <g id="isen-diamond">
+      <rect x="-3" y="-3" width="6" height="6" rx="1.2" transform="rotate(45)" fill="#c7954b" fill-opacity="0.52"/>
+      <circle cx="0" cy="-9" r="1.5" fill="#f0e2c6" fill-opacity="0.48"/>
+      <circle cx="0" cy="9" r="1.5" fill="#f0e2c6" fill-opacity="0.48"/>
+      <circle cx="-9" cy="0" r="1.5" fill="#f0e2c6" fill-opacity="0.48"/>
+      <circle cx="9" cy="0" r="1.5" fill="#f0e2c6" fill-opacity="0.48"/>
+    </g>
+  </defs>
+
+  <!-- Subtle precision diagonal nitik lattice -->
+  <path d="M0 80 L80 0 L160 80 L80 160 Z" fill="none" stroke="#c7954b" stroke-opacity="0.18" stroke-width="1"/>
+  <path d="M0 0 L160 160 M160 0 L0 160" fill="none" stroke="#d8b068" stroke-opacity="0.09" stroke-width="0.8" stroke-dasharray="3 6"/>
+
+  <!-- Interstitial Nitik Isen Diamonds -->
+  <use href="#isen-diamond" x="40" y="40"/>
+  <use href="#isen-diamond" x="120" y="40"/>
+  <use href="#isen-diamond" x="40" y="120"/>
+  <use href="#isen-diamond" x="120" y="120"/>
+
+  <!-- Center Primary Sekar Nitik Rosette -->
+  <use href="#sekar-nitik" x="80" y="80"/>
+
+  <!-- Seamless Interlocking Corner Rosettes -->
+  <use href="#sekar-nitik" x="0" y="0"/>
+  <use href="#sekar-nitik" x="160" y="0"/>
+  <use href="#sekar-nitik" x="0" y="160"/>
+  <use href="#sekar-nitik" x="160" y="160"/>
+</svg>

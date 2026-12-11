@@ -115,7 +115,7 @@ def _data_url_to_pil(data_url: str) -> Image.Image:
 
 
 @st.cache_data(show_spinner="Memuat antarmuka studio CBIR Batik Nitik...")
-def build_standalone_studio_html() -> str:
+def build_standalone_studio_html(_cache_ver: int = 2) -> str:
     """
     Bundles frontend/index.html + frontend/styles.css + frontend/app.js + gallery thumbnails +
     precomputed Python OpenCV/TF embeddings + Experiments Bab 4 into a single self-contained
@@ -132,6 +132,22 @@ def build_standalone_studio_html() -> str:
         if svg_uri:
             css_raw = css_raw.replace(f'url("/static/{svg_name}")', f'url("{svg_uri}")')
             css_raw = css_raw.replace(f"url('/static/{svg_name}')", f"url('{svg_uri}')")
+
+    # Performance polish inside Streamlit iframe: avoid expensive 60fps full-page
+    # backdrop-filter re-blurring on the large workspace so the animated Batik
+    # background stays GPU-accelerated and clicks/scrolling remain instant.
+    css_raw += """
+    .workspace-window {
+      background: rgba(244, 238, 228, 0.96) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .topbar-pill {
+      background: rgba(250, 245, 237, 0.96) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    """
 
     # Precompute genuine Python gallery features (M3-S2 standard & M3-S3 CLAHE)
     # Cap inline gallery to 240 items max for low RAM on Streamlit Cloud if full 960 dataset is present
@@ -157,7 +173,7 @@ def build_standalone_studio_html() -> str:
                 "idx": idx,
                 "filename": it["filename"],
                 "class_name": it["class_name"],
-                "image_url": _thumb_data_uri(it["abs_path"], max_side=224, quality=78),
+                "image_url": _thumb_data_uri(it["abs_path"], max_side=180, quality=72),
                 "desc": _browser_compat_descriptor(it["abs_path"]),
             }
         )
@@ -547,36 +563,55 @@ with st.sidebar:
 # MODE 1: 100% IDENTICAL ORIGINAL WEB UI (DEFAULT)
 # ---------------------------------------------------------------------------
 if mode == "Tampilan Web Asli (Studio + Auto Demo)":
-    # Remove Streamlit container padding so the original web UI fills the screen cleanly
+    # Make iframe fill exact 100vw x 100vh so position:fixed Auto Demo HUD is always visible,
+    # eliminate double scrollbars, and ensure transparent stHeader never blocks navbar clicks.
     st.markdown(
         """
         <style>
-        #MainMenu, footer, [data-testid="stToolbar"] { visibility: hidden; height: 0; }
-        header[data-testid="stHeader"] {
-            background: transparent;
-            height: 2.2rem;
+        html, body, [data-testid="stAppViewContainer"], .stApp, section.main {
+            overflow: hidden !important;
+            height: 100vh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #140d09 !important;
         }
-        .block-container {
+        #MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {
+            display: none !important;
+        }
+        header[data-testid="stHeader"] {
+            background: transparent !important;
+            pointer-events: none !important;
+            z-index: 20 !important;
+        }
+        header[data-testid="stHeader"] button,
+        [data-testid="collapsedControl"] {
+            pointer-events: auto !important;
+        }
+        .block-container,
+        section.main > div {
             padding: 0 !important;
             margin: 0 !important;
             max-width: 100% !important;
+            height: 100vh !important;
         }
-        section.main > div {
-            padding: 0 !important;
-        }
+        iframe[title="streamlit_app"],
+        [data-testid="stElementContainer"] iframe,
         iframe {
-            display: block;
-            width: 100% !important;
-            min-height: 100vh !important;
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
             border: none !important;
+            display: block !important;
+            z-index: 10 !important;
         }
         </style>
         """,
         unsafe_allow_html=True,
     )
 
-    studio_html = build_standalone_studio_html()
-    components.html(studio_html, height=1100, scrolling=True)
+    studio_html = build_standalone_studio_html(3)
+    components.html(studio_html, height=900, scrolling=True)
 
 # ---------------------------------------------------------------------------
 # MODE 2: NATIVE PYTHON BACKEND (FALLBACK / DIRECT PYTHON UPLOAD)
