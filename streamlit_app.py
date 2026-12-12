@@ -121,12 +121,13 @@ def _frontend_signature() -> tuple[int, ...]:
         FRONTEND_DIR / "app.js",
         FRONTEND_DIR / "batik-nitik-hd.svg",
         FRONTEND_DIR / "batik-nitik-subtle.svg",
+        FRONTEND_DIR / "batik-ukiran-divider.png",
     )
     return tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in files)
 
 
 @st.cache_data(show_spinner="Memuat antarmuka studio CBIR Batik Nitik...")
-def build_standalone_studio_html(_assets_sig: tuple[int, ...]) -> str:
+def build_standalone_studio_html(assets_sig: tuple[int, ...]) -> str:
     """
     Bundles frontend/index.html + frontend/styles.css + frontend/app.js + gallery thumbnails +
     precomputed Python OpenCV/TF embeddings + Experiments Bab 4 into a single self-contained
@@ -137,26 +138,23 @@ def build_standalone_studio_html(_assets_sig: tuple[int, ...]) -> str:
     css_raw = (FRONTEND_DIR / "styles.css").read_text(encoding="utf-8")
     js_raw = (FRONTEND_DIR / "app.js").read_text(encoding="utf-8")
 
-    # Inline SVG background patterns referenced in styles.css
+    # Inline SVG & PNG background patterns referenced in styles.css
     for svg_name in ("batik-nitik-hd.svg", "batik-nitik-pattern.svg", "batik-nitik-subtle.svg"):
         svg_uri = _svg_data_uri(FRONTEND_DIR / svg_name)
         if svg_uri:
             css_raw = css_raw.replace(f'url("/static/{svg_name}")', f'url("{svg_uri}")')
             css_raw = css_raw.replace(f"url('/static/{svg_name}')", f"url('{svg_uri}')")
 
-    # Performance polish inside Streamlit iframe: avoid expensive 60fps full-page
-    # backdrop-filter re-blurring on the large workspace so the animated Batik
-    # background stays GPU-accelerated and clicks/scrolling remain instant.
+    divider_png = FRONTEND_DIR / "batik-ukiran-divider.png"
+    if divider_png.exists():
+        png_uri = "data:image/png;base64," + base64.b64encode(divider_png.read_bytes()).decode("ascii")
+        css_raw = css_raw.replace('url("/static/batik-ukiran-divider.png")', f'url("{png_uri}")')
+        css_raw = css_raw.replace("url('/static/batik-ukiran-divider.png')", f"url('{png_uri}')")
+
+    # Keep Streamlit iframe styling identical to local FastAPI (no conflicting overrides)
     css_raw += """
-    .workspace-window {
-      background: rgba(244, 238, 228, 0.96) !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-    .topbar-pill {
-      background: rgba(250, 245, 237, 0.96) !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
+    .topbar {
+      background: rgba(248, 247, 244, 0.94) !important;
     }
     """
 
@@ -584,7 +582,7 @@ if mode == "Tampilan Web Asli (Studio + Auto Demo)":
             height: 100vh !important;
             margin: 0 !important;
             padding: 0 !important;
-            background: #140d09 !important;
+            background: #f8f7f4 !important;
         }
         #MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {
             display: none !important;

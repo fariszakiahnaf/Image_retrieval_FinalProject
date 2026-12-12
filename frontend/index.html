@@ -10,7 +10,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=36" />
+  <link rel="stylesheet" href="/static/styles.css?v=45" />
 </head>
 
 <body>
@@ -66,11 +66,7 @@
         <div class="container hero-container">
           <div class="hero-3d-stage" id="hero3dStage">
             <div class="hero-header" id="heroIntroFocus">
-              <div class="hero-eyebrow">
-                <span class="eyebrow-dot"></span>
-                <span>60 Motif Batik Nitik Yogyakarta &middot; ResNet50-CBAM</span>
-              </div>
-              <h1 class="hero-headline">Lebih Presisi. <em>Lebih Tangguh.</em></h1>
+              <h1 class="hero-headline">Lebih Presisi. Lebih Tangguh.</h1>
               <p class="hero-subtitle">
                 Temukan kemiripan motif Batik Nitik secara cepat dan akurat dengan
                 <strong>ResNet50-CBAM</strong>, tetap stabil meski citra diputar atau diubah skalanya.
@@ -79,31 +75,41 @@
                 <button type="button" class="btn-primary btn-hero" id="heroStartSearchBtn">
                   Mulai Pencarian Motif
                 </button>
-                <button type="button" class="btn-secondary btn-hero" id="heroAutoDemoBtn">
-                  <span class="play-circle">&#9654;</span>
-                  <span>Putar Auto Demo (1:36)</span>
+                <button type="button" class="btn-secondary btn-hero" id="heroExperimentsBtn" data-jump-tab="experiments">
+                  Lihat Hasil Eksperimen
                 </button>
               </div>
               <div class="hero-metrics-bar" aria-label="Ringkasan Performa Utama">
                 <div class="hero-metric-item">
-                  <strong>60 Kelas</strong>
+                  <span class="metric-corner-plus" aria-hidden="true">+</span>
+                  <strong data-count-target="60" data-count-decimals="0" data-count-suffix=" Kelas">60 Kelas</strong>
                   <span>Motif Batik Nitik</span>
                 </div>
                 <div class="hero-metric-divider" aria-hidden="true"></div>
                 <div class="hero-metric-item">
-                  <strong>100,00%</strong>
+                  <span class="metric-corner-plus" aria-hidden="true">+</span>
+                  <strong data-count-target="100" data-count-decimals="2" data-count-suffix="%">100,00%</strong>
                   <span>mAP ResNet50-CBAM</span>
                 </div>
                 <div class="hero-metric-divider" aria-hidden="true"></div>
-                <div class="hero-metric-item">
-                  <strong>98,39%</strong>
+                <div class="hero-metric-item is-featured">
+                  <span class="metric-corner-active">Active</span>
+                  <strong data-count-target="98.39" data-count-decimals="2" data-count-suffix="%">98,39%</strong>
                   <span>Ketahanan Skala 1,25&times;</span>
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- Interactive Showcase Stage with Floating Tilted Cards & Main Workspace Frame -->
+        <!-- Ornamental Javanese Ukiran Batik Divider (Pixel-Exact Seamless Pattern) -->
+        <div class="hero-batik-divider" aria-hidden="true"></div>
+      </section>
+
+      <!-- Full-Width Warm Off-White (#F8F7F4) ML Workspace Section -->
+      <section class="workspace-section" id="workspaceSection">
+        <div class="container workspace-container">
+          <!-- Interactive Showcase Stage with Main Workspace Frame -->
           <div class="showcase-wrapper">
             <!-- Floating Decorative Interactive Cards (Left & Right, inspired by reference) -->
             <button type="button" class="hero-float-card float-left-top" data-jump-tab="experiments"
@@ -167,6 +173,7 @@
               <div class="workspace-chrome">
                 <div class="chrome-left">
                   <div class="workspace-breadcrumb">
+                    <span class="crumb-home" aria-hidden="true">&#8962;</span>
                     <span class="crumb-root">Workspace CBIR</span>
                     <span class="crumb-sep">/</span>
                     <strong id="activeTabBreadcrumb">Pencarian Citra</strong>
@@ -188,7 +195,17 @@
                   </button>
                 </div>
 
-                <div class="chrome-right"></div>
+                <div class="chrome-right">
+                  <div class="workspace-pipeline" id="workspacePipelineStepper" aria-label="Alur pemrosesan model CBIR">
+                    <span class="wp-step" data-pstep="1">Input Citra</span>
+                    <span class="wp-connector" aria-hidden="true"><i class="wp-flow-dot"></i></span>
+                    <span class="wp-step" data-pstep="2">Ekstraksi Fitur (ResNet50-CBAM)</span>
+                    <span class="wp-connector" aria-hidden="true"><i class="wp-flow-dot"></i></span>
+                    <span class="wp-step" data-pstep="3">Cosine Similarity</span>
+                    <span class="wp-connector" aria-hidden="true"><i class="wp-flow-dot"></i></span>
+                    <span class="wp-step" data-pstep="4">Top-K Matches</span>
+                  </div>
+                </div>
               </div>
 
               <!-- 3D Perspective Flip Container for Interface Transitions -->
@@ -220,8 +237,11 @@
                                 (JPG, PNG)</p>
                             </div>
                             <div class="dropzone-preview hidden" id="dropzonePreview">
-                              <div class="preview-img-frame">
+                              <div class="preview-img-frame" id="queryPreviewFrame">
                                 <img id="queryThumb" alt="Preview citra kueri" />
+                                <div class="scan-laser-overlay" id="queryScanLaser" aria-hidden="true">
+                                  <div class="scan-laser-line"></div>
+                                </div>
                                 <span class="preview-chip">Kueri Aktif</span>
                               </div>
                               <div class="preview-meta">
@@ -293,26 +313,37 @@
 
                       <!-- Right Results Area -->
                       <div class="results-area">
-                        <!-- Initial Empty State -->
+                        <!-- Initial Empty State (Compact 3-Step ML Pipeline) -->
                         <div class="card card-gradient-ivory empty-results" id="emptyResultsState">
-                          <div class="empty-illustration">
-                            <div class="nitik-grid">
-                              <span></span><span></span><span></span>
-                              <span></span><span></span><span></span>
-                              <span></span><span></span><span></span>
+                          <span class="section-kicker">Alur Inferensi CBIR</span>
+                          <h3>Temu Kembali Citra Motif Batik Nitik</h3>
+                          <p class="empty-lead">
+                            Unggah citra motif batik atau pilih contoh cepat di panel kiri untuk menjalankan pencocokan vektor fitur secara langsung.
+                          </p>
+
+                          <div class="pipeline-flow" aria-label="Alur 3 langkah sistem CBIR">
+                            <div class="pipeline-flow-step">
+                              <span class="flow-step-num">01</span>
+                              <strong>Input Citra 224&times;224</strong>
+                              <small>Resize RGB &amp; praproses CLAHE LAB</small>
+                            </div>
+                            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+                            <div class="pipeline-flow-step">
+                              <span class="flow-step-num">02</span>
+                              <strong>Ekstraksi ResNet50-CBAM</strong>
+                              <small>Fusi multi-skala &amp; L2-Normalization</small>
+                            </div>
+                            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+                            <div class="pipeline-flow-step">
+                              <span class="flow-step-num">03</span>
+                              <strong>Ranking Cosine Similarity</strong>
+                              <small>Peringkat Top-K motif paling mirip</small>
                             </div>
                           </div>
-                          <h3>Mulai Pencarian Motif Batik Nitik</h3>
-                          <p>
-                            Unggah foto batik atau pilih <strong>contoh kueri</strong> di panel kiri untuk menemukan
-                            motif paling mirip secara instan.
-                          </p>
+
                           <div class="empty-actions">
                             <button type="button" class="btn-primary" id="quickDemoBtn">
-                              Coba Kueri Contoh Sekarang
-                            </button>
-                            <button type="button" class="btn-secondary" id="emptyAutoDemoBtn">
-                              &#9654; Jalankan Tur Auto Demo
+                              Coba Kueri Contoh
                             </button>
                           </div>
                         </div>
@@ -327,7 +358,10 @@
                             </div>
                             <div class="card card-gradient-sand summary-item">
                               <span class="summary-label">Waktu Komputasi</span>
-                              <strong class="summary-value" id="resTimeMs">-</strong>
+                              <div class="summary-value-row">
+                                <strong class="summary-value" id="resTimeMs">-</strong>
+                                <span class="trend-spark" aria-hidden="true">&#8599;</span>
+                              </div>
                             </div>
                             <div class="card card-gradient-mist summary-item">
                               <span class="summary-label">Vektor Embedding</span>
@@ -335,7 +369,10 @@
                             </div>
                             <div class="card card-gradient-emerald summary-item" id="resPrecisionBox">
                               <span class="summary-label">Precision@K (Live)</span>
-                              <strong class="summary-value success" id="resPrecision">-</strong>
+                              <div class="summary-value-row">
+                                <strong class="summary-value success" id="resPrecision">-</strong>
+                                <span class="live-badge" aria-label="Status langsung"><i class="live-badge-dot"></i>LIVE</span>
+                              </div>
                             </div>
                           </div>
 
@@ -839,7 +876,7 @@
     <span>Mengekstraksi vektor fitur &amp; menghitung Cosine Similarity...</span>
   </div>
 
-  <script src="/static/app.js?v=12"></script>
+  <script src="/static/app.js?v=15"></script>
 </body>
 
 </html>

@@ -103,11 +103,14 @@ function scrollToWorkspace() {
     const ws = $("#workspaceWindow");
     if (!ws) return;
     const topbar = $("#mainTopbar");
-    const navBottom = topbar ? Math.max(topbar.getBoundingClientRect().bottom, 80) : 80;
-    const clearance = navBottom + 22;
+    const hero = $(".hero-section");
+    const navBottom = topbar ? Math.max(topbar.getBoundingClientRect().bottom, 58) : 58;
     const currentScroll =
       window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    const targetY = Math.max(0, ws.getBoundingClientRect().top + currentScroll - clearance);
+    const wsTopDoc = ws.getBoundingClientRect().top + currentScroll;
+    const heroBottomDoc = hero ? hero.getBoundingClientRect().bottom + currentScroll : wsTopDoc;
+    // Scroll cleanly past the hero batik divider so nothing peeks beneath the sticky navbar
+    const targetY = Math.max(0, Math.max(wsTopDoc - navBottom + 4, heroBottomDoc - navBottom + 10));
     window.scrollTo({ top: targetY, behavior: "smooth" });
   });
 }
@@ -491,7 +494,25 @@ async function runSearch() {
     endpoint = `/api/search/gallery/${state.selectedGalleryId}`;
   }
 
+  const previewFrame = $("#queryPreviewFrame");
+  const stepper = $("#workspacePipelineStepper");
+  const setStep = (activeStep) => {
+    if (!stepper) return;
+    stepper.querySelectorAll(".wp-step").forEach((el) => {
+      const n = Number(el.dataset.pstep);
+      el.classList.toggle("is-active", n === activeStep);
+      el.classList.toggle("is-done", n < activeStep);
+    });
+  };
+
+  const scanStartedAt = performance.now();
+  previewFrame?.classList.add("is-scanning");
+  stepper?.classList.add("is-processing");
+  setStep(1);
   showLoading(true);
+  const stepTimer = setTimeout(() => setStep(2), 90);
+  const simTimer = setTimeout(() => setStep(3), 200);
+
   try {
     const res = await fetch(endpoint, { method: "POST", body: formData });
     if (!res.ok) {
@@ -499,6 +520,12 @@ async function runSearch() {
       throw new Error(err.detail || "Terjadi kesalahan saat pencarian.");
     }
     const data = await res.json();
+    // Ensure smooth laser scan visibility (~280ms) on instant demo queries
+    const elapsed = performance.now() - scanStartedAt;
+    if (elapsed < 280 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      await wait(280 - elapsed);
+    }
+    setStep(4);
     state.lastSearchResults = data;
     renderSearchResults(data);
     return data;
@@ -506,6 +533,10 @@ async function runSearch() {
     if (!autoDemo.running) alert(err.message);
     return null;
   } finally {
+    clearTimeout(stepTimer);
+    clearTimeout(simTimer);
+    previewFrame?.classList.remove("is-scanning");
+    stepper?.classList.remove("is-processing");
     showLoading(false);
   }
 }
@@ -534,9 +565,17 @@ function renderSearchResults(data) {
 
   $("#resultsHeading").textContent = `Hasil Peringkat Top-${data.top_k} Motif Paling Mirip`;
 
+  // Trigger staggered fade-in on summary metric cards
+  $$("#summaryMetricsFocus .summary-item").forEach((card, idx) => {
+    card.classList.remove("stagger-enter");
+    card.style.setProperty("--stagger-idx", String(idx));
+    void card.offsetWidth;
+    card.classList.add("stagger-enter");
+  });
+
   const grid = $("#resultsGrid");
   grid.innerHTML = data.results
-    .map((item) => {
+    .map((item, idx) => {
       const matchClass = item.is_match === true ? "match-ok" : item.is_match === false ? "match-no" : "";
       const matchTag =
         item.is_match === true
@@ -546,7 +585,7 @@ function renderSearchResults(data) {
           : "";
 
       return `
-        <article class="result-card ${matchClass}">
+        <article class="result-card ${matchClass} stagger-enter" style="--stagger-idx: ${Math.min(idx, 11)}">
           <div class="result-img-wrap" data-modal-item='${JSON.stringify({
             id: item.id,
             filename: item.filename,
@@ -1384,9 +1423,61 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* --------------------------------------------------------------------------
+   Lightweight Vanilla JS Count-Up Animation for Hero Metrics
+   -------------------------------------------------------------------------- */
+function initHeroCountUp() {
+  const els = $$("[data-count-target]");
+  if (!els.length) return;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const animateEl = (el) => {
+    if (el.dataset.counted) return;
+    el.dataset.counted = "1";
+    const target = Number(el.dataset.countTarget);
+    const decimals = Number(el.dataset.countDecimals || 0);
+    const suffix = el.dataset.countSuffix || "";
+    if (!Number.isFinite(target)) return;
+
+    if (reduced) {
+      el.textContent = `${decimals > 0 ? target.toFixed(decimals).replace(".", ",") : Math.round(target)}${suffix}`;
+      return;
+    }
+
+    const duration = 900;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = target * eased;
+      el.textContent = `${decimals > 0 ? val.toFixed(decimals).replace(".", ",") : Math.round(val)}${suffix}`;
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateEl(entry.target);
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    els.forEach((el) => io.observe(el));
+  } else {
+    els.forEach(animateEl);
+  }
+}
+
+/* --------------------------------------------------------------------------
    Boot Application
    -------------------------------------------------------------------------- */
 (async function init() {
+  initHeroCountUp();
   await Promise.all([
     loadStatus(),
     loadSampleStrip(),
