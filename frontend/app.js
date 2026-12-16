@@ -260,11 +260,11 @@ async function loadStatus() {
   $("#systemStatusDetails").innerHTML = `
     <div class="status-box">
       <span>Engine Inferensi</span>
-      <strong>${sys.engine_mode === "tensorflow" ? "TensorFlow + Bobot CBAM" : "Demo (OpenCV Fallback)"}</strong>
+      <strong>${sys.engine_mode === "tensorflow" ? "TensorFlow + Bobot Colab (skor pra-hitung)" : "Demo (OpenCV Fallback)"}</strong>
     </div>
     <div class="status-box">
       <span>Sumber Dataset</span>
-      <strong>${sys.dataset_mode === "real" ? "Batik Nitik 960 (Lokal)" : "Galeri Demo Prosedural"}</strong>
+      <strong>${sys.dataset_mode === "real" ? `Batik Nitik 960 (${sys.gallery_count} citra asli)` : "Galeri Demo Prosedural"}</strong>
     </div>
     <div class="status-box">
       <span>Total Galeri &amp; Kelas</span>
@@ -557,7 +557,10 @@ function renderSearchResults(data) {
     $("#resPrecision").textContent = "Kueri Eksternal";
   }
 
-  $("#resConfigBadge").textContent = `${data.model.key} · ${data.scenario.key} · ${data.transform}`;
+  $("#resConfigBadge").textContent =
+    data.engine_mode === "descriptor"
+      ? "Unggahan · deskriptor warna-tekstur (bukan CNN)"
+      : `${data.model.key} · ${data.scenario.key} · ${data.transform}`;
   $("#prevOriginal").src = data.previews.original;
   $("#prevClahe").src = data.previews.clahe;
   $("#prevProcessed").src = data.previews.processed;

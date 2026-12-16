@@ -10,13 +10,13 @@ models_store/*
 !models_store/.gitkeep
 index_store/*
 !index_store/.gitkeep
+!index_store/precomputed_cbir.json
 *.h5
 *.keras
 *.npz
 
-# Dataset asli Batik Nitik 960 (tidak di-upload)
-data/batik_nitik_960/*
-!data/batik_nitik_960/.gitkeep
+# Dataset asli Batik Nitik 960: hanya subset galeri (12 kelas x 16 = 192 citra, ~12 MB) yang di-upload
+!data/batik_nitik_960/
 
 # OS / Editor
 .DS_Store

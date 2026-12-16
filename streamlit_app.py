@@ -109,6 +109,24 @@ def _browser_compat_descriptor(abs_path: str) -> list[float]:
     return [round(float(x), 4) for x in vec]
 
 
+PRECOMPUTED_FILE = ROOT_DIR / "index_store" / "precomputed_cbir.json"
+
+
+@st.cache_resource(show_spinner=False)
+def load_precomputed() -> dict[str, Any] | None:
+    """
+    Skor kemiripan CNN SUNGGUHAN yang dihitung offline dari bobot hasil training Colab
+    (backend/scripts/precompute_scores.py). Berisi Top-30 tetangga untuk setiap citra galeri
+    pada 9 konfigurasi (Skenario x Model) x 5 transformasi kueri.
+    """
+    if not PRECOMPUTED_FILE.exists():
+        return None
+    try:
+        return json.loads(PRECOMPUTED_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
 def _data_url_to_pil(data_url: str) -> Image.Image:
     _, b64 = data_url.split(",", 1)
     return Image.open(io.BytesIO(base64.b64decode(b64)))
@@ -160,19 +178,37 @@ def build_standalone_studio_html(assets_sig: tuple[int, ...]) -> str:
 
     # Precompute genuine Python gallery features (M3-S2 standard & M3-S3 CLAHE)
     # Cap inline gallery to 240 items max for low RAM on Streamlit Cloud if full 960 dataset is present
-    gallery_src = engine.gallery[:240]
-    entry_orig = engine._get_or_build_entry("S2", "M3")
-    entry_clahe = engine._get_or_build_entry("S3", "M3")
-
-    # Keep top-64 SVD/first-64 dims or full normalized vector compactly for fast JS cosine dot product
-    # To preserve exact cosine scores between gallery items, precompute compact 96-D L2-normalized features
-    # via deterministic orthogonal projection if dim > 128, or store exact top similarity matrix.
-    feats_orig = entry_orig.gallery_features[: len(gallery_src)]
-    feats_clahe = entry_clahe.gallery_features[: len(gallery_src)]
-
-    # Exact pairwise cosine similarity matrices (N x N, rounded to 4 decimals -> super tiny & exact!)
-    sim_orig = np.clip(feats_orig @ feats_orig.T, -1.0, 1.0)
-    sim_clahe = np.clip(feats_clahe @ feats_clahe.T, -1.0, 1.0)
+    pre = load_precomputed()
+    by_name = {it["filename"]: it for it in engine.gallery}
+    pre_bundle = None
+    if pre is not None and all(f in by_name for f in pre["files"]):
+        # Urutan galeri = urutan file pada skor pra-hitung (indeks tetangga merujuk ke urutan ini)
+        gallery_src = [by_name[f] for f in pre["files"]]
+        pre_bundle = {
+            "configs": {
+                key: {
+                    "query_ms": cfg["query_ms"],
+                    "weights": cfg["weights"],
+                    "t": {
+                        tkey: {
+                            "i": tr["idx"],
+                            "s": [[int(round(v * 10000)) for v in row] for row in tr["sim"]],
+                        }
+                        for tkey, tr in cfg["transforms"].items()
+                    },
+                }
+                for key, cfg in pre["configs"].items()
+            }
+        }
+        sim_orig = sim_clahe = np.zeros((0, 0))
+    else:
+        gallery_src = engine.gallery[:240]
+        entry_orig = engine._get_or_build_entry("S2", "M3")
+        entry_clahe = engine._get_or_build_entry("S3", "M3")
+        feats_orig = entry_orig.gallery_features[: len(gallery_src)]
+        feats_clahe = entry_clahe.gallery_features[: len(gallery_src)]
+        sim_orig = np.clip(feats_orig @ feats_orig.T, -1.0, 1.0)
+        sim_clahe = np.clip(feats_clahe @ feats_clahe.T, -1.0, 1.0)
 
     gallery_bundle: list[dict[str, Any]] = []
     for idx, it in enumerate(gallery_src):
@@ -187,9 +223,21 @@ def build_standalone_studio_html(assets_sig: tuple[int, ...]) -> str:
             }
         )
 
+    system_status = engine.get_status()
+    if pre_bundle is not None:
+        system_status.update(
+            {
+                "engine_mode": "tensorflow",
+                "dataset_mode": "real",
+                "gallery_count": len(gallery_src),
+                "class_count": len({it["class_name"] for it in gallery_src}),
+                "weights_found": sorted(cfg["weights"] for cfg in pre_bundle["configs"].values()),
+            }
+        )
+
     status_payload = {
         "status": "ok",
-        "system": engine.get_status(),
+        "system": system_status,
         "models": list(MODELS_META.values()),
         "scenarios": list(SCENARIOS_META.values()),
         "transforms": [{"key": k, "label": v} for k, v in TRANSFORMS_META.items()],
@@ -200,9 +248,10 @@ def build_standalone_studio_html(assets_sig: tuple[int, ...]) -> str:
         "experiments": EXPERIMENT_RESULTS,
         "modelsMeta": MODELS_META,
         "scenariosMeta": SCENARIOS_META,
-        "classes": engine.class_names,
+        "classes": sorted({it["class_name"] for it in gallery_src}),
         "datasetMode": "real" if engine.is_real_dataset else "demo",
         "gallery": gallery_bundle,
+        "pre": pre_bundle,
         "simOrig": [[round(float(v), 4) for v in row] for row in sim_orig],
         "simClahe": [[round(float(v), 4) for v in row] for row in sim_clahe],
     }
@@ -368,6 +417,45 @@ def build_standalone_studio_html(assets_sig: tuple[int, ...]) -> str:
         const img = await loadImage(qItem.image_url);
         const {{ previews }} = renderCanvasPreviews(img, !!scMeta.use_clahe, transform);
 
+        const preCfg = BUNDLE.pre && BUNDLE.pre.configs[skey + "_" + mkey];
+        if (preCfg) {{
+          // Skor CNN sungguhan (bobot Colab) untuk model, skenario, dan transformasi yang dipilih
+          const tr = preCfg.t[transform] || preCfg.t.asli;
+          const rowI = tr.i[qItem.idx] || [];
+          const rowS = tr.s[qItem.idx] || [];
+          const results = [];
+          for (let k = 0; k < rowI.length && results.length < topK; k++) {{
+            const it = BUNDLE.gallery[rowI[k]];
+            if (!it || it.id === qItem.id) continue;
+            const sim = rowS[k] / 10000;
+            results.push({{
+              rank: results.length + 1,
+              id: it.id,
+              filename: it.filename,
+              class_name: it.class_name,
+              image_url: it.image_url,
+              similarity: Number(sim.toFixed(4)),
+              similarity_pct: Number((Math.max(0, sim) * 100).toFixed(2)),
+              is_match: it.class_name === qItem.class_name
+            }});
+          }}
+          const nMatch = results.filter((r) => r.is_match).length;
+          return jsonResponse({{
+            engine_mode: "tensorflow",
+            dataset_mode: BUNDLE.datasetMode,
+            model: mMeta,
+            scenario: scMeta,
+            transform: transform,
+            top_k: results.length,
+            query_time_ms: preCfg.query_ms,
+            predicted_class: results[0] ? results[0].class_name : null,
+            query_class: qItem.class_name,
+            precision_at_k: results.length ? Number(((nMatch / results.length) * 100).toFixed(2)) : null,
+            previews: previews,
+            results: results
+          }});
+        }}
+
         const simMatrix = scMeta.use_clahe ? BUNDLE.simClahe : BUNDLE.simOrig;
         const baseRow = simMatrix[qItem.idx] || [];
 
@@ -465,7 +553,7 @@ def build_standalone_studio_html(assets_sig: tuple[int, ...]) -> str:
         const elapsed = Number((performance.now() - t0).toFixed(2));
 
         return jsonResponse({{
-          engine_mode: BUNDLE.status.system.engine_mode,
+          engine_mode: "descriptor",
           dataset_mode: BUNDLE.datasetMode,
           model: mMeta,
           scenario: scMeta,
