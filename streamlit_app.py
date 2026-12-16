@@ -141,6 +141,7 @@ def _frontend_signature() -> tuple[int, ...]:
         FRONTEND_DIR / "batik-nitik-subtle.svg",
         FRONTEND_DIR / "batik-ukiran-divider.png",
     )
+    files = files + (PRECOMPUTED_FILE,)
     return tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in files)
 
 
@@ -180,6 +181,10 @@ def build_standalone_studio_html(assets_sig: tuple[int, ...]) -> str:
     # Cap inline gallery to 240 items max for low RAM on Streamlit Cloud if full 960 dataset is present
     pre = load_precomputed()
     by_name = {it["filename"]: it for it in engine.gallery}
+    if pre is not None and not all(f in by_name for f in pre["files"]):
+        # Mesin di-cache sebelum data baru ada (mis. setelah git push): muat ulang galeri dari disk
+        engine.reload_gallery()
+        by_name = {it["filename"]: it for it in engine.gallery}
     pre_bundle = None
     if pre is not None and all(f in by_name for f in pre["files"]):
         # Urutan galeri = urutan file pada skor pra-hitung (indeks tetangga merujuk ke urutan ini)
